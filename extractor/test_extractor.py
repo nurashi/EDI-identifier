@@ -97,6 +97,18 @@ class ECSTest(unittest.TestCase):
         self.assertEqual(reqs["0200/0205:AT7/AT705"]["usage"]["declared"], "required")
         self.assertNotIn("codes", reqs["0200/0205:AT7/AT705"])
 
+    def test_loop_repeat_cites_its_page(self):
+        repeats = """
+                                                                Pos: 140             Repeat: 1
+Loop Shipment Status Details                                                  Mandatory
+                                                                Loop: 0205 Elements: N/A
+Loop Summary:
+  140        AT7    Shipment Status Details                   O           1                         Must use
+"""
+        seg = by_key(ecs.parse([ECS_LOOP, repeats, ECS_SEGMENT]))["0200/0205:AT7/"]
+        self.assertEqual(seg["loop_repeat"], 1)
+        self.assertIn({"page": 2, "excerpt": "Pos: 140 Repeat: 1", "supports": ["loop_repeat"]}, seg["evidence"])
+
     def test_code_list_heading_without_a_space(self):
         segment = ECS_SEGMENT.replace("Code List Summary", "CodeList Summary")
         reqs = by_key(ecs.parse([ECS_LOOP, segment]))
@@ -113,6 +125,7 @@ class SpecTest(unittest.TestCase):
         seg = reqs["0200/0205:AT7/"]
         self.assertEqual(seg["usage"], {"declared": "optional", "declared_label": "Optional"})
         self.assertEqual((seg["max_use"], seg["loop_repeat"]), (1, 10))
+        self.assertIn({"page": 1, "excerpt": "LOOP ID - 0205 10", "supports": ["loop_repeat"]}, seg["evidence"])
         self.assertEqual([c["text"] for c in seg["conditions"]], [
             "Only one of AT701 or AT703 may be present.",
             "If AT701 is present, AT705 is the date the status occurred.",

@@ -111,7 +111,7 @@ class Parser:
         self.seg = self.elem = self.loop_page = None
         self.mode = None
         if m.group(2) == "Repeat":
-            self.loop_page = {"repeat": int(m.group(3)), "loop": None, "first": None}
+            self.loop_page = {"repeat": int(m.group(3)), "loop": None, "first": None, "page": page, "line": squash(line)}
             self.loop_pages.append(self.loop_page)
             return
         if not m.group(1):
@@ -156,6 +156,7 @@ class Parser:
             for s in self.segments:
                 if lp["first"] and (s.segment, s.position) == lp["first"] and s.loop == lp["loop"]:
                     s.loop_repeat = lp["repeat"]
+                    s.evidence.append((lp["page"], "loop_repeat", lp["line"]))
                     break
         return requirements(self.segments, self.parents)
 
