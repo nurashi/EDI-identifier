@@ -1,3 +1,5 @@
+import "@fontsource-variable/overpass";
+import "@fontsource-variable/overpass-mono";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";

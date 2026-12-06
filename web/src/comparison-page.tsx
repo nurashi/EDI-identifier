@@ -1,14 +1,13 @@
-import { useState } from "react";
-import { useLoaderData } from "react-router";
+import { useMemo } from "react";
+import { Link, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { compareGuides, exportURL, listGuides } from "./api";
-import type { Absent, Finding, GuideVersion, Report } from "./api";
-import { FindingDetail } from "./finding-detail";
-import { FindingList } from "./finding-list";
-import { Summary } from "./summary";
+import type { GuideVersion } from "./api";
+import { DifferenceTable } from "./difference-table";
+import { fieldsOf, segmentsOf } from "./fields";
+import { countBy, headline } from "./wording";
 
 export type Guide = { id: string; name: string };
-export type Selection = { finding: Finding } | { absent: Absent; guide: Guide };
 
 export async function loadComparison({ request }: LoaderFunctionArgs) {
   const query = new URL(request.url).searchParams;
@@ -19,37 +18,46 @@ export async function loadComparison({ request }: LoaderFunctionArgs) {
   return { report, left: name(left, right), right: name(right, left) };
 }
 
-function name({ guide, number }: GuideVersion, other: GuideVersion): Guide {
-  const version = guide.revision_date ?? `version ${number}`;
-  return {
-    id: guide.id,
-    name: guide.partner === other.guide.partner ? `${guide.partner}, ${version}` : guide.partner,
-  };
+function name(version: GuideVersion, other: GuideVersion): Guide {
+  const { id, partner } = version.guide;
+  return { id, name: partner === other.guide.partner ? `${partner} ${edition(version, other)}` : partner };
 }
 
-function firstFinding({ findings }: Report): Selection | undefined {
-  const finding = findings.find(({ verdict }) => verdict === "different") ?? findings[0];
-  return finding && { finding };
+function edition({ guide, number }: GuideVersion, other: GuideVersion): string {
+  const [own, others] = [guide.revision_date, other.guide.revision_date];
+  if (!own || !others) return `version ${number}`;
+  const year = own.slice(0, 4);
+  return others.startsWith(year) ? own : year;
 }
 
 export function ComparisonPage() {
   const { report, left, right } = useLoaderData<typeof loadComparison>();
-  const [selection, setSelection] = useState(() => firstFinding(report));
+  const segments = useMemo(() => segmentsOf(report), [report]);
+  const counts = useMemo(() => countBy(fieldsOf(segments)), [segments]);
   return (
     <div className="comparison">
       <div className="heading">
-        <h1>
-          {left.name} and {right.name}
-        </h1>
-        <a className="button" href={exportURL(left.id, right.id)}>
-          Export to CSV
-        </a>
+        <h1>{headline(counts, left.name, right.name)}</h1>
+        <div className="actions">
+          <Link to="/">Choose other guides</Link>
+          <a className="button" href={exportURL(left.id, right.id)}>
+            Export to CSV
+          </a>
+        </div>
       </div>
-      <Summary findings={report.findings} />
-      <div className="panes">
-        <FindingList report={report} left={left} right={right} selection={selection} onSelect={setSelection} />
-        <FindingDetail left={left} right={right} selection={selection} />
-      </div>
+      <p className="summary">
+        {[
+          counts.review > 0 && `${counts.review} to read by a person`,
+          counts.left > 0 && `${counts.left} stated only by ${left.name}`,
+          counts.right > 0 && `${counts.right} stated only by ${right.name}`,
+          `${counts.agree} the same`,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        . Codes in colour are missing from the other guide’s list. Click a row to see the full rules and the text of both
+        guides.
+      </p>
+      <DifferenceTable segments={segments} left={left} right={right} />
     </div>
   );
 }

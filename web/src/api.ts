@@ -5,7 +5,6 @@ export type Report = operations["compareGuides"]["responses"]["200"]["content"][
 export type Finding = Report["findings"][number];
 export type Absent = Report["left_only"][number];
 export type Evidence = Finding["left_evidence"][number];
-export type Verdict = Finding["verdict"];
 export type Category = Finding["category"];
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
@@ -25,13 +24,16 @@ export async function listGuides(): Promise<GuideVersion[]> {
   return (await request("/api/guides")).json();
 }
 
-export async function importGuide(form: FormData): Promise<{ version: GuideVersion; created: boolean }> {
-  const response = await request("/api/guides", { method: "POST", body: form });
-  return { version: await response.json(), created: response.status === 201 };
+export async function importGuide(form: FormData): Promise<GuideVersion> {
+  return (await request("/api/guides", { method: "POST", body: form })).json();
 }
 
 export async function compareGuides(left: string, right: string): Promise<Report> {
   return (await request(`/api/comparison?${pairQuery(left, right)}`)).json();
+}
+
+export function comparisonPath(left: string, right: string): string {
+  return `/compare?${pairQuery(left, right)}`;
 }
 
 export function exportURL(left: string, right: string): string {

@@ -1,25 +1,31 @@
 export type RequirementKey = {
   name: string;
   segment: string;
+  element: string;
   position: string;
-  loop: string;
-  qualifiers: string;
+  loops: string[];
+  qualifiers: string[];
 };
 
 const KEY = /^(?:(?<loop>[^:]+):)?(?<segment>[^@]+)@(?<position>\d+)(?:\[(?<qualifiers>[^\]]+)\])?(?:\/(?<element>.+))?$/;
 
 export function parseKey(key: string): RequirementKey {
-  const { loop = "", segment = key, position = "", qualifiers = "", element } = KEY.exec(key)?.groups ?? {};
-  return { name: element ?? segment, segment, position, loop, qualifiers };
+  const { loop, segment = key, position = "", qualifiers, element = "" } = KEY.exec(key)?.groups ?? {};
+  return {
+    name: element || segment,
+    segment,
+    element,
+    position,
+    loops: loop?.split("/") ?? [],
+    qualifiers: qualifiers?.split(",") ?? [],
+  };
 }
 
-export function location({ segment, position, loop, qualifiers }: RequirementKey): string {
-  return [
-    `Segment ${segment}`,
-    position && `position ${position}`,
-    loop && `loop ${loop.replaceAll("/", " / ")}`,
-    qualifiers && `qualifiers ${qualifiers.replaceAll(",", ", ")}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
+export function segmentKey(key: string): string {
+  const { element } = parseKey(key);
+  return element ? key.slice(0, -element.length - 1) : key;
+}
+
+export function elementNumber({ segment, element }: RequirementKey): number {
+  return Number(element.slice(segment.length));
 }
