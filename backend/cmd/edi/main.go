@@ -1,14 +1,12 @@
 package main
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -137,17 +135,17 @@ func runDiff(args []string) error {
 				key += " = " + f.RightKey
 			}
 			fmt.Printf("  %s %s %s\n", f.Verdict, f.Category, key)
-			fmt.Printf("    %s %s: %s\n", rep.Left, pageList(f.LeftPages), f.Left)
-			fmt.Printf("    %s %s: %s\n", rep.Right, pageList(f.RightPages), f.Right)
+			fmt.Printf("    %s %s: %s\n", rep.Left, compare.PageList(f.LeftPages), f.Left)
+			fmt.Printf("    %s %s: %s\n", rep.Right, compare.PageList(f.RightPages), f.Right)
 			if f.Detail != "" {
 				fmt.Printf("    %s\n", f.Detail)
 			}
 		}
 		for _, a := range rep.LeftOnly {
-			fmt.Printf("  only in %s: %s %s\n", rep.Left, a.Key, pageList(a.Pages))
+			fmt.Printf("  only in %s: %s %s\n", rep.Left, a.Key, compare.PageList(a.Pages))
 		}
 		for _, a := range rep.RightOnly {
-			fmt.Printf("  only in %s: %s %s\n", rep.Right, a.Key, pageList(a.Pages))
+			fmt.Printf("  only in %s: %s %s\n", rep.Right, a.Key, compare.PageList(a.Pages))
 		}
 	}
 
@@ -171,33 +169,11 @@ func writeCSV(path string, reports []compare.Report) error {
 	if err != nil {
 		return err
 	}
-	w := csv.NewWriter(f)
-	w.Write([]string{"left_guide", "right_guide", "category", "verdict", "left_key", "right_key", "left", "right", "detail", "left_pages", "right_pages"})
-	for _, r := range reports {
-		for _, x := range r.Findings {
-			w.Write([]string{r.Left, r.Right, x.Category, string(x.Verdict), x.LeftKey, x.RightKey, x.Left, x.Right, x.Detail, pageList(x.LeftPages), pageList(x.RightPages)})
-		}
-		for _, a := range r.LeftOnly {
-			w.Write([]string{r.Left, r.Right, "presence", "only_left", a.Key, "", "defined", "not defined", "", pageList(a.Pages), ""})
-		}
-		for _, a := range r.RightOnly {
-			w.Write([]string{r.Left, r.Right, "presence", "only_right", "", a.Key, "not defined", "defined", "", "", pageList(a.Pages)})
-		}
-	}
-	w.Flush()
-	if err := w.Error(); err != nil {
+	if err := compare.WriteCSV(f, reports); err != nil {
 		f.Close()
 		return err
 	}
 	return f.Close()
-}
-
-func pageList(ps []int) string {
-	s := make([]string, len(ps))
-	for i, p := range ps {
-		s[i] = strconv.Itoa(p)
-	}
-	return "p." + strings.Join(s, ",")
 }
 
 func runEvidence(args []string) error {
