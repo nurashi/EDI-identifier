@@ -1,0 +1,37 @@
+digraph data {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.9, label="Stored data", labelloc=t];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444", dir=both];
+
+  guides [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#eef2f7"><b>guides</b></td></tr>
+    <tr><td align="left" balign="left">id: text PK<br/>partner: text<br/>partner_role: text<br/>transaction_set: text<br/>x12_version: text</td></tr></table>>];
+
+  versions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#eef2f7"><b>guide_versions</b></td></tr>
+    <tr><td align="left" balign="left">id: text PK<br/>guide_id: text FK<br/>number: integer<br/>revision: text<br/>revision_date: date<br/>source_url: text<br/>sha256: text UNIQUE<br/>pages: integer<br/>requirements: jsonb<br/>imported_at: timestamptz</td></tr>
+    <tr><td align="left">UNIQUE (guide_id, number)</td></tr></table>>];
+
+  pdf [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#eef2f7"><b>PDF file</b></td></tr>
+    <tr><td align="left">name: sha256</td></tr></table>>];
+
+  subgraph cluster_json {
+    label="Documents inside requirements, guide.schema.json"; fontname="Helvetica"; fontsize=10; style="rounded,dashed"; color="#888888";
+    requirement [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#eef2f7"><b>requirement</b></td></tr>
+      <tr><td align="left" balign="left">key: segment, position, loop, element, qualifier<br/>usage: base, declared, declared_label<br/>max_use, loop_repeat<br/>codes: mode, values, ref, standard_total<br/>review: reason</td></tr></table>>];
+    condition [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#eef2f7"><b>condition</b></td></tr>
+      <tr><td align="left">kind, text</td></tr></table>>];
+    evidence [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#eef2f7"><b>evidence</b></td></tr>
+      <tr><td align="left">page, excerpt, supports</td></tr></table>>];
+  }
+
+  guides -> versions [arrowtail=tee, arrowhead=crowtee];
+  versions -> pdf [arrowtail=tee, arrowhead=tee, label="sha256"];
+  versions -> requirement [arrowtail=tee, arrowhead=crowtee];
+  requirement -> condition [arrowtail=tee, arrowhead=crowodot];
+  requirement -> evidence [arrowtail=tee, arrowhead=crowtee];
+}

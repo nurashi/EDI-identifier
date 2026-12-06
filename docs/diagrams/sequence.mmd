@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor E as Engineer
+    participant W as Web viewer
+    participant A as REST API
+    participant X as Extraction service
+    participant P as PostgreSQL
+    participant F as PDF store
+
+    E->>W: choose a PDF and describe the partner
+    W->>A: POST /api/guides
+    A->>P: find version by SHA-256
+    alt the PDF is already stored
+        P-->>A: version
+        A-->>W: 200, existing version
+    else new PDF
+        A->>X: POST /extract
+        alt unreadable PDF or unknown layout
+            X-->>A: 422, reason
+            A-->>W: 422, reason
+        else recognised layout
+            X-->>A: page texts and requirements
+            A->>A: find every excerpt on its page
+            A->>F: save the PDF
+            A->>P: add the next version
+            A-->>W: 201, new version
+        end
+    end
+
+    E->>W: compare two guides
+    W->>A: GET /api/comparison
+    A->>P: read both versions
+    P-->>A: requirements
+    A->>A: align and classify
+    A-->>W: findings with pages and excerpts
+    E->>W: open the page of a finding
+    W->>A: GET /api/guides/{id}/pdf
+    A->>F: read the PDF
+    A-->>W: PDF
