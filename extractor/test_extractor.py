@@ -9,6 +9,7 @@ from unittest.mock import patch
 from . import ecs, spec
 from .__main__ import main
 from .evaluate import evaluate, report
+from .model import Segment, requirements
 
 ECS_LOOP = """
                                                                 Pos: 130             Repeat: 1
@@ -83,6 +84,12 @@ def by_key(reqs):
     return out
 
 
+class ModelTest(unittest.TestCase):
+    def test_envelope_is_left_out(self):
+        segments = [Segment("GS", "002", 1), Segment("AT7", "140", 2), Segment("IEA", "612", 3)]
+        self.assertEqual([r["key"]["segment"] for r in requirements(segments, {})], ["AT7"])
+
+
 class ECSTest(unittest.TestCase):
     def test_parse(self):
         reqs = by_key(ecs.parse([ECS_LOOP, ECS_SEGMENT]))
@@ -96,6 +103,14 @@ class ECSTest(unittest.TestCase):
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"], {"mode": "enumerated", "values": ["AA", "AB"]})
         self.assertEqual(reqs["0200/0205:AT7/AT705"]["usage"]["declared"], "required")
         self.assertNotIn("codes", reqs["0200/0205:AT7/AT705"])
+
+    def test_usage_label_wrapped_to_the_next_line(self):
+        wrapped = ECS_SEGMENT.replace("X       ID         2/2              Used\n                        Code List", "X       ID         2/2              Not\n                                                       recommended\n                        Code List")
+        self.assertNotEqual(wrapped, ECS_SEGMENT)
+        reqs = by_key(ecs.parse([ECS_LOOP, wrapped]))
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"], {"base": "X", "declared": "not_recommended", "declared_label": "Not recommended"})
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"]["values"], ["AA", "AB"])
+        self.assertEqual(reqs["0200/0205:AT7/AT701"]["codes"], {"mode": "all_standard", "standard_total": 42})
 
     def test_loop_repeat_cites_its_page(self):
         repeats = """

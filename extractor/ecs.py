@@ -8,7 +8,7 @@ LOOP = re.compile(r"Loop:\s*(\S+)\s+Elements:")
 USAGE = re.compile(r"^User Option \(Usage\):\s*(.+?)\s*$")
 ELEMENT = re.compile(
     r"^\s+([A-Z][A-Z0-9]{1,2}\d{2})\s+\d+\s+.+?\s+([MOX])\s+([A-Z][A-Z0-9]?)\s+\d+/\d+\s+"
-    r"(Must use|Used|Recommended|Not recommended|Not used)\s*$"
+    r"(Must use|Used|Recommended|Not recommended|Not used|Not)\s*$"
 )
 ALL_CODES = re.compile(r"All valid standard codes are used\. \(Total Codes: (\d+)\)")
 CODE_LIST = re.compile(r"Code ?List Summary \(Total Codes: \d+, Included: (\d+)\)")
@@ -74,6 +74,10 @@ class Parser:
             self.elem.type = m.group(3)
             seg.elements.append(self.elem)
             self.mode = "element"
+            return
+        if self.elem is not None and self.elem.usage["declared_label"] == "Not" and text in ("recommended", "used"):
+            self.elem.usage = usage(f"Not {text}", self.elem.usage["base"])
+            self.elem.evidence.append((page, "usage", text))
             return
         if text in ("Syntax Rules:", "Semantics:"):
             self.mode, self.elem = ("syntax" if text == "Syntax Rules:" else "semantic"), None

@@ -1,6 +1,7 @@
 import subprocess
 
 QUALIFIER_ELEMENT = {"L11": "02", "N1": "01", "N9": "01"}
+ENVELOPE = {"ISA", "GS", "GE", "IEA"}
 BASE = {"Mandatory": "M", "Optional": "O", "Conditional": "X"}
 
 
@@ -76,6 +77,7 @@ def evidence(entries):
 
 
 def requirements(segments, parents):
+    segments = [s for s in segments if s.segment not in ENVELOPE]
     counts = {}
     for s in segments:
         k = (s.segment, s.position, s.loop)
