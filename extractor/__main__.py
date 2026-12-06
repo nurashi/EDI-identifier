@@ -4,11 +4,10 @@ import json
 import sys
 from pathlib import Path
 
-from . import ecs, spec
 from .evaluate import evaluate, report, summary
+from .layouts import parse
 from .model import pdf_pages
-
-PARSERS = [ecs, spec]
+from .server import serve
 
 
 def extract(pdf, meta):
@@ -17,10 +16,7 @@ def extract(pdf, meta):
     pages = pdf_pages(pdf)
     if len(pages) != meta["source"]["pages"]:
         raise ValueError("PDF page count does not match the supplied guide metadata")
-    for parser in PARSERS:
-        if parser.detect(pages):
-            return {"guide": meta, "requirements": parser.parse(pages)}
-    raise SystemExit(f"{pdf}: layout not recognised")
+    return {"guide": meta, "requirements": parse(pages)}
 
 
 def main():
@@ -34,7 +30,13 @@ def main():
     ev.add_argument("extracted")
     ev.add_argument("reference")
     ev.add_argument("--json", help="write the evaluation to a JSON file")
+    sv = sub.add_parser("serve", help="extract PDFs sent over HTTP")
+    sv.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
+
+    if args.cmd == "serve":
+        serve(args.port)
+        return
 
     if args.cmd == "extract":
         with open(args.meta) as f:

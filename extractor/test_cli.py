@@ -17,7 +17,7 @@ class SourceIdentityTest(unittest.TestCase):
         self.parser = Mock()
         self.parser.detect.return_value = True
         self.parser.parse.return_value = []
-        parsers = patch("extractor.__main__.PARSERS", [self.parser])
+        parsers = patch("extractor.layouts.PARSERS", [self.parser])
         parsers.start()
         self.addCleanup(parsers.stop)
 

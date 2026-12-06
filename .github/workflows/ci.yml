@@ -39,6 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s extractor -t . -v
+      - run: docker build -t edi-extractor extractor
 
   pilot:
     runs-on: ubuntu-latest

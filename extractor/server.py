@@ -1,0 +1,56 @@
+import json
+import subprocess
+import tempfile
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .layouts import UnknownLayout, parse
+from .model import pdf_pages
+
+MAX_PDF_BYTES = 32 << 20
+
+
+def extract(pdf):
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(pdf)
+        f.flush()
+        pages = pdf_pages(f.name)
+    return {"pages": pages, "requirements": parse(pages)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/healthz":
+            return self.fail(HTTPStatus.NOT_FOUND, "not found")
+        self.reply(HTTPStatus.OK, {"status": "ok"})
+
+    def do_POST(self):
+        if self.path != "/extract":
+            return self.fail(HTTPStatus.NOT_FOUND, "not found")
+        length = self.headers.get("Content-Length", "")
+        if not length.isdecimal():
+            return self.fail(HTTPStatus.LENGTH_REQUIRED, "Content-Length is required")
+        if int(length) > MAX_PDF_BYTES:
+            return self.fail(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "PDF is too large")
+        try:
+            document = extract(self.rfile.read(int(length)))
+        except subprocess.SubprocessError:
+            return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, "file is not a readable PDF")
+        except UnknownLayout as error:
+            return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, str(error))
+        self.reply(HTTPStatus.OK, document)
+
+    def fail(self, status, message):
+        self.reply(status, {"error": message})
+
+    def reply(self, status, body):
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def serve(port):
+    ThreadingHTTPServer(("", port), Handler).serve_forever()
