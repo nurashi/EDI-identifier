@@ -271,6 +271,7 @@ export interface components {
                 };
             };
         };
+        code_list: string[];
         pages: number[];
         "$defs-evidence": components["schemas"]["evidence"][];
         finding: {
@@ -284,6 +285,8 @@ export interface components {
             verdict: "same" | "different" | "one_side" | "review";
             left: string;
             right: string;
+            left_codes?: components["schemas"]["code_list"];
+            right_codes?: components["schemas"]["code_list"];
             detail?: string;
             left_pages: components["schemas"]["pages"];
             right_pages: components["schemas"]["pages"];
