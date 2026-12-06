@@ -104,6 +104,10 @@ jobs:
           done | tee extraction.txt
           ./edi evidence -pdfs pdfs extracted/*.json | tee -a extraction.txt
           pipx run check-jsonschema --schemafile schema/guide.schema.json extracted/*.json
+      - name: Run the whole system
+        run: |
+          docker compose up -d --build --wait
+          tests/system.sh http://localhost:3000 pdfs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
