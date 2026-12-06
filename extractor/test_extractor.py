@@ -97,6 +97,11 @@ class ECSTest(unittest.TestCase):
         self.assertEqual(reqs["0200/0205:AT7/AT705"]["usage"]["declared"], "required")
         self.assertNotIn("codes", reqs["0200/0205:AT7/AT705"])
 
+    def test_code_list_heading_without_a_space(self):
+        segment = ECS_SEGMENT.replace("Code List Summary", "CodeList Summary")
+        reqs = by_key(ecs.parse([ECS_LOOP, segment]))
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"], {"mode": "enumerated", "values": ["AA", "AB"]})
+
     def test_detect(self):
         self.assertTrue(ecs.detect([ECS_SEGMENT]))
         self.assertFalse(ecs.detect([SPEC_SEGMENT]))

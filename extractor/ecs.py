@@ -11,7 +11,7 @@ ELEMENT = re.compile(
     r"(Must use|Used|Recommended|Not recommended|Not used)\s*$"
 )
 ALL_CODES = re.compile(r"All valid standard codes are used\. \(Total Codes: (\d+)\)")
-CODE_LIST = re.compile(r"Code List Summary \(Total Codes: \d+, Included: (\d+)\)")
+CODE_LIST = re.compile(r"Code ?List Summary \(Total Codes: \d+, Included: (\d+)\)")
 CODE = re.compile(r"^(\s*)([A-Z0-9]{1,3})\s{2,}\S")
 RULE = re.compile(r"^\s*\d+\.\s+(.+?)\s*$")
 NESTED = re.compile(r"^\s+\d{3}\s+Loop (\d{4})\b")
