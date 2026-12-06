@@ -1,10 +1,10 @@
-# EDI-identifier: pre-defense 1 report
+# EDI-identifier: project report
 
-**Development of a Toolkit for Automated Comparison of ANSI X12 EDI Implementation Guides with an Investigation into Partner-Specific Implementation Divergence in Freight Logistics**
+**Development of a System for Automated Comparison of EDI Implementation Guides in Freight Logistics**
 
 Astana IT University, School of Software Engineering, group SE-2405. Diploma project, team of three.
 Supervisor: Elvira Aitmukhanbetova, senior lecturer.
-Repository: https://github.com/nurashi/EDI-identifier, tag `prob-period-1` (the same commit is tagged `pre-defense-1`).
+Repository: https://github.com/nurashi/EDI-identifier. The version submitted for pre-defense 1 is tagged `prob-period-1` and `pre-defense-1`.
 
 ## 1. Project proposal
 
@@ -24,7 +24,7 @@ Existing validators check one message against one specification. They do not com
 
 ### Aim
 
-Build a toolkit that extracts the requirements of X12 implementation guides from their PDFs into one machine-readable model, aligns the requirements of different partners, and reports every divergence together with the page of each source document, and evaluate how accurately it does so.
+Build a system that extracts the requirements of X12 implementation guides from their PDFs into one machine-readable model, aligns the requirements of different partners, and reports every divergence together with the page of each source document, and evaluate how accurately it does so.
 
 ### Objectives
 
@@ -36,7 +36,7 @@ Build a toolkit that extracts the requirements of X12 implementation guides from
 
 ### Expected outcomes
 
-- A working toolkit: guide import, normalized requirement store, divergence report with page references, side-by-side viewer, validation of test messages.
+- A working system: guide import, normalized requirement store, divergence report with page references, side-by-side viewer, validation of test messages.
 - A public corpus of normalized guides for X12 214/004010 with verified page evidence.
 - An evaluation of extraction and comparison accuracy (precision, recall, F1 per category) on held-out guides.
 
@@ -164,7 +164,7 @@ Table: Analysis of the reviewed publications
 
 ### Gap
 
-The reviewed literature addresses standard variation, healthcare profile harmonization, PDF extraction, API specification analysis and schema matching. Our literature search did not identify a published study that combines extraction of requirements from different freight partners' X12 PDF guides, structural alignment and divergence reporting with page-level evidence. It also did not identify a quantitative study of how those guides differ for one transaction set. These findings define the gap within the reviewed literature. The project addresses it through the toolkit (Sections 6–8) and its evaluation on held-out guides (Section 9).
+The reviewed literature addresses standard variation, healthcare profile harmonization, PDF extraction, API specification analysis and schema matching. Our literature search did not identify a published study that combines extraction of requirements from different freight partners' X12 PDF guides, structural alignment and divergence reporting with page-level evidence. It also did not identify a quantitative study of how those guides differ for one transaction set. These findings define the gap within the reviewed literature. The project addresses it through the system (Sections 6–8) and its evaluation on held-out guides (Section 9).
 
 ## 4. Existing system comparison
 
@@ -178,12 +178,12 @@ Table: Comparison of existing systems
 | C2 Reads partner guides from PDF | No, built in an editor or imported [ST2, ST3] | Not documented | No, paper guides are entered by hand [TB1] | No, OpenEDI or SEF [EN2] | Reads PDF as text | Yes, two layouts |
 | C3 Compares two partners' guides | Not documented | Yes, guide comparison [GF2] | Yes [TB1] | Not documented | Text of two PDFs [AD2] | Yes |
 | C4 Reports usage and code-list differences | Not documented | Not documented | Yes [TB1] | Not documented | No | Yes |
-| C5 Reports repetition and syntax-rule differences | Not documented | Not documented | Repetition yes, syntax rules no [TB1] | Not documented | No | Repetition yes, conditions flagged |
+| C5 Reports repetition and syntax-rule differences | Not documented | Not documented | Repetition yes, syntax rules no [TB1] | Not documented | No | Yes, free-text conditions flagged |
 | C6 Links each difference to the source page | Not documented | Not documented | No, guides are entered by hand [TB1] | Not documented | Yes, visually [AD2] | Yes |
 | C7 Validates a message against a partner guide | Yes [ST1, ST4] | Yes [GF1] | Yes, Analyzer [TB2] | Yes [EN1] | No | Planned |
 | C8 Free for academic use | Free sandbox [ST6] | No [GF1] | No | Yes [EN5] | No | Yes, open source |
 
-TIBCO Foresight EDISIM Comparator is the closest system: its documentation describes checking a new partner's guideline against those of existing partners and reports requirement, code and repetition differences. It requires the guide to be entered by hand in its editor first and does not compare syntax rules. Stedi and EdiNation turn a guide into a machine-readable specification for validation but document no comparison between partners. GEFEG.FX compares guides modelled in it. Acrobat shows any textual change with its page, but it compares two versions of one document; on two different partners' guides almost every line differs, so the structural differences are lost in layout noise. None of the systems combines reading the PDF, structural comparison and page evidence, which is the combination the toolkit provides. Altova MapForce was also reviewed; it maps and validates EDI but documents no guide comparison, so it is not in the table.
+TIBCO Foresight EDISIM Comparator is the closest system: its documentation describes checking a new partner's guideline against those of existing partners and reports requirement, code and repetition differences. It requires the guide to be entered by hand in its editor first and does not compare syntax rules. Stedi and EdiNation turn a guide into a machine-readable specification for validation but document no comparison between partners. GEFEG.FX compares guides modelled in it. Acrobat shows any textual change with its page, but it compares two versions of one document; on two different partners' guides almost every line differs, so the structural differences are lost in layout noise. None of the systems combines reading the PDF, structural comparison and page evidence, which is the combination this project provides. Altova MapForce was also reviewed; it maps and validates EDI but documents no guide comparison, so it is not in the table.
 
 Sources:
 
@@ -245,7 +245,7 @@ Table: Requirement storage options
 | Integrity of guide, version and requirement links | Foreign keys | Application code | None |
 | Fit for the prototype stage | Higher setup cost | Higher setup cost | Simplest, reviewable in PRs |
 
-Choice: JSON files in Git for the corpus during development, because every change is reviewed and diffed; PostgreSQL for the toolkit, with guides and versions as tables and requirements in JSONB validated by the same schema.
+Choice: JSON files in Git for the corpus during development, because every change is reviewed and diffed; PostgreSQL for the running system, with guides and versions as tables and requirements in JSONB validated by the same schema.
 
 ### 5.4 Interaction between extractor and backend
 
@@ -298,20 +298,20 @@ Table: Functional requirements
 | FR1 | Extract a guide PDF of a supported layout into the requirement schema, with page and excerpt for every value | Must | On the pilot guides all structured fields equal the hand-normalized reference; every excerpt is found on its cited page | Prototype |
 | FR2 | Flag text the extractor does not classify | Must | Every requirement with unclassified notes carries a review flag; the count is reported | Prototype |
 | FR3 | Let a reviewer confirm or correct extracted requirements, saved as a new guide version | Should | A corrected value is stored with reviewer and time; the previous version stays readable | Planned |
-| FR4 | Store guides with partner, transaction set, X12 version, revision, source URL and SHA-256 | Must | Importing the same PDF twice creates no new version; a new revision does | Planned (fields exist in the schema) |
+| FR4 | Store guides with partner, transaction set, X12 version, revision, source URL and SHA-256 | Must | Importing the same PDF twice creates no new version; a new revision does | Done |
 | FR5 | Align the requirements of two guides by segment, position, loop, element and qualifier | Must | Definitions split by qualifier align with an undivided definition when their codes intersect; unit tests pass | Done |
 | FR6 | Classify each aligned pair in usage, codes, repetition and conditions as same, different, stated by one side, or needs review | Must | The known cases of the pilot corpus give the expected verdicts in tests | Done |
 | FR7 | Show both source pages and excerpts for every finding | Must | No finding without pages on both sides | Done |
 | FR8 | List requirements defined in one guide only | Must | Matches the alignment result | Done |
 | FR9 | Export the comparison report as JSON and CSV | Must | JSON validates against a report schema; CSV opens in a spreadsheet | Done |
-| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | Prototype |
+| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | In progress: values, excerpts and page links work; filters and the page panel are next |
 | FR11 | Validate a test X12 214 message against the requirements of two partners | Should | Seeded violations in test messages are reported with the partner and rule | Planned |
-| FR12 | REST API for import, comparison and validation | Must | Endpoints documented with OpenAPI; integration tests in CI | Planned |
+| FR12 | REST API for import, comparison and validation | Must | Endpoints documented with OpenAPI; integration tests in CI | Done for import and comparison |
 | FR13 | Record reference labels for findings | Must | Labels stored per finding and reviewer; used by the evaluation | Planned |
 | FR14 | Evaluate extraction and comparison against reference data | Must | Command reports recall, precision and field accuracy per guide | Extraction done |
 | FR15 | Support transaction sets 204 and 210 | Could | One guide of each extracted and compared | Planned |
-| FR16 | Compare syntax notes and conditional dependencies between partners, not only flag them | Must | Syntax rules and conditions written in a structured form ("if X then Y") are aligned and compared; the rest stays flagged with both texts | Planned (syntax rules extracted) |
-| FR17 | Compare two revisions of one partner's guide and list what changed | Should | Two revisions of one guide give a report of changed, added and removed requirements, labelled with both revision dates | Works with the current comparison; revision history with FR4 |
+| FR16 | Compare syntax notes and conditional dependencies between partners, not only flag them | Must | Syntax rules and conditions written in a structured form ("if X then Y") are aligned and compared; the rest stays flagged with both texts | Done for syntax rules; free-text conditions flagged |
+| FR17 | Compare two revisions of one partner's guide and list what changed | Should | Two revisions of one guide give a report of changed, added and removed requirements, labelled with both revision dates | Works on stored versions; to be tried on two real revisions |
 
 ### Non-functional requirements
 
@@ -325,23 +325,23 @@ Table: Non-functional requirements
 | NFR4 | Extraction accuracy on unseen guides | Field accuracy at least 0.90 on held-out guides of supported layouts | To be measured |
 | NFR5 | Usability | An engineer finds a given divergence and its source page within three actions, checked with 3–5 users | To be measured |
 | NFR6 | Confidentiality: guides uploaded by a company stay in its deployment | No external service is called during extraction or comparison; no secrets in the repository | Met by design |
-| NFR7 | Deployability | `docker compose up` starts the stack | Backend and database |
+| NFR7 | Deployability | `docker compose up` starts the stack | Met: web, backend, extractor and database |
 | NFR8 | Maintainability | New layouts are added as separate parsers; every module has tests in CI | Met |
 
 ## 7. Architecture and diagrams
 
 ### Overview
 
-The toolkit is a pipeline around one contract, `schema/guide.schema.json`. A guide is identified by partner, transaction set, X12 version and the SHA-256 of its PDF. Each requirement has a structural key (segment, position, loop path, element, qualifier codes), usage as printed and as normalized, maximum use and loop repeat, code set, conditions, and a list of evidence entries with page and excerpt.
+The system is a pipeline around one model of a guide, `schema/guide.schema.json`. A guide is identified by partner, transaction set, X12 version and the SHA-256 of its PDF. Each requirement has a structural key (segment, position, loop path, element, qualifier codes), usage as printed and as normalized, maximum use and loop repeat, code set, conditions, and a list of evidence entries with page and excerpt.
 
-1. The **extractor** (Python) reads the PDF text layer, recognises the layout, and writes requirements with evidence. Notes it cannot classify are flagged.
-2. The **evidence checker** (Go) confirms that every excerpt occurs on its cited page.
-3. The **comparison engine** (Go) aligns two guides and classifies divergences.
-4. The **REST API** (Go, Gin) exposes import, comparison and validation and stores guides in PostgreSQL; PDFs are kept by hash.
-5. The **web viewer** (React) shows the report next to the source pages.
-6. The **message validator** (Go) checks a test message against two partners' requirements using the same engine.
+1. The **extraction service** (Python) receives a PDF over HTTP, reads its text layer, recognises the layout, and returns the text of every page and the requirements with evidence. Notes it cannot classify are flagged; an unknown layout is rejected with the reason.
+2. The **evidence checker** (Go) confirms that every excerpt occurs on its cited page. A guide with an excerpt that does not is not stored.
+3. The **comparison engine** (Go) aligns two guides and classifies divergences. Syntax rules are compared by meaning: every rule becomes a set of implications between elements ("if AT707 is present, AT706 is present"), and a rule counts as a difference when it does not follow from the rules of the other guide. The same rule written as a code, as one sentence or as two sentences is therefore recognised as the same.
+4. The **REST API** (Go, Gin) exposes import, comparison and export, described in `schema/openapi.yaml`. The guide library behind it stores every version of a partner's guide in PostgreSQL and the PDF in a file named by its SHA-256, so the same PDF is never stored twice.
+5. The **web viewer** (React) imports guides and shows the findings of two guides with the excerpts and a link to the page of each. Its types are generated from the API contract.
+6. The **message validator** (Go, planned) checks a test message against two partners' requirements using the same engine.
 
-The CLI `edi` uses the comparison engine and evidence checker directly and serves as the test harness; together with the viewer prototype (Section 8) it is the current user interface.
+The CLI `edi` uses the comparison engine and evidence checker directly and serves as the test harness; engineers work in the web viewer.
 
 ### System context
 
@@ -353,9 +353,25 @@ The CLI `edi` uses the comparison engine and evidence checker directly and serve
 
 ### Components
 
-![Component diagram (draft)](diagrams/components.svg)
+![Component diagram](diagrams/components.svg)
 
-Editable diagram sources are in `docs/diagrams/*.dot` (Graphviz) and are exported to SVG: <https://github.com/nurashi/EDI-identifier/tree/prob-period-1/docs/diagrams>.
+### Stored data
+
+![Data diagram](diagrams/data.svg)
+
+A guide is one partner's specification of one transaction set and X12 version; every imported PDF of it becomes the next version. Requirements are read and compared as a whole guide, never one by one, so they are stored as one JSON document per version instead of a table per property.
+
+### Import and comparison
+
+![Sequence diagram of import and comparison](diagrams/sequence.svg)
+
+### Deployment
+
+![Deployment diagram](diagrams/deployment.svg)
+
+Only the web container has to be reachable by users. The extraction service has no published port, and no component calls an external service (NFR6).
+
+Editable diagram sources are in `docs/diagrams` (Graphviz `*.dot`, Mermaid `*.mmd`) and are exported to SVG.
 
 ### Alignment of use cases, requirements and components
 
@@ -487,7 +503,7 @@ On the three development guides the extractor finds 118 of 118 reference require
 
 ### Repository and tracker
 
-- This report matches the tag `prob-period-1`, <https://github.com/nurashi/EDI-identifier/tree/prob-period-1>; the same commit is tagged `pre-defense-1`. CI runs: <https://github.com/nurashi/EDI-identifier/actions>.
+- The version submitted for pre-defense 1 is tagged `prob-period-1`, <https://github.com/nurashi/EDI-identifier/tree/prob-period-1>; the same commit is tagged `pre-defense-1`. CI runs: <https://github.com/nurashi/EDI-identifier/actions>.
 - Repository: https://github.com/nurashi/EDI-identifier. `main` is the reviewed baseline; work is done in branches and merged through pull requests reviewed by another team member; CI must pass.
 - Tracker: YouTrack project DIP, https://edi-ide.youtrack.cloud/projects/DIP, with a Kanban board (Backlog, In Progress, Review, Done). Each task names the responsible student, expected outcome, acceptance criteria, deadline, priority, subsystem and target pre-defense, and links its commits and pull request. Branches are named after their task (`DIP-14-viewer-mockup`), commit titles end with the task ID, and pull requests list their tasks and how the work was checked.
 - At submission of pre-defense 1 the project holds 27 tasks: 17 done (repository and CI, schema, pilot corpus, alignment, divergence classification, extraction prototype, diagrams, README, report, supervisor feedback, viewer mockup, CSV export, reviews, PDF identity check, machine-readable evaluation, submission), 3 in progress (further user discussions, verification of the corpus against the PDFs, web viewer) and 7 in the backlog for the next stages with proposed deadlines.

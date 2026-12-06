@@ -1,6 +1,6 @@
 # EDI-identifier
 
-Toolkit for automated comparison of ANSI X12 EDI implementation guides, with an investigation into partner-specific implementation divergence in freight logistics.
+System for automated comparison of EDI implementation guides in freight logistics.
 
 Diploma project, Astana IT University, School of Software Engineering, group SE-2405.
 
@@ -30,44 +30,57 @@ First stage: X12 214 Transportation Carrier Shipment Status, release 004010, tru
 |---|---|---|
 | Requirement schema | `schema/` | Done |
 | Pilot corpus: three guides, 118 requirements with page evidence | `corpus/214-004010/` | Done |
-| PDF extraction, two guide layouts, with evaluation against the corpus | `extractor/` | Prototype: 118 of 118 requirements, all structured fields equal on the development guides |
-| Alignment and divergence classification | `backend/internal/compare/` | Done for usage, codes, repetition; conditions flagged for review |
+| PDF extraction service, two guide layouts, with evaluation against the corpus | `extractor/` | Works: 118 of 118 requirements, all structured fields equal on the development guides |
+| Alignment and divergence classification | `backend/internal/compare/` | Done for usage, codes, repetition and syntax rules; free-text conditions flagged for review |
 | Evidence check of every excerpt against its PDF page | `backend/internal/compare/` | Done |
 | Command-line tool `edi` | `backend/cmd/edi/` | Done |
-| REST API and PostgreSQL store | `backend/` | Skeleton |
-| Web viewer | `prototype/` | Clickable prototype on real data (`prototype/viewer.html`); React viewer planned |
+| REST API, guide versions in PostgreSQL, PDF store | `backend/` | Done for import, comparison and export |
+| Web viewer | `web/` | Import and comparison work; filters and the source page panel are next |
 | Validation of test messages | | Planned |
 
 ## Technologies
 
-Go and Gin for the backend and comparison engine, Python with poppler `pdftotext` for extraction, PostgreSQL for storage, React and TypeScript for the viewer, JSON Schema as the contract between components, GitHub Actions for CI, Docker for deployment. The choices are compared with alternatives in the [report](docs/report.md#5-technology-comparison).
+Go and Gin for the backend and comparison engine, Python with poppler `pdftotext` for extraction, PostgreSQL for storage, React and TypeScript for the viewer, OpenAPI and JSON Schema as the contract between components, GitHub Actions for CI, Docker for deployment. The choices are compared with alternatives in the [report](docs/report.md#5-technology-comparison).
 
 ## Documentation and tracker
 
 - [Pre-defense report](docs/report.md): proposal, relevance, literature, existing systems, technologies, requirements, architecture, prototype, evaluation plan, management and risks, supervisor feedback.
 - [Pre-defense report as PDF](docs/SE-2405_Orazbek_ProbPeriod1.pdf): the consolidated report submitted for the approbation period, built from `docs/report.md` at tag `prob-period-1`.
-- [Architecture diagrams](docs/diagrams): Graphviz sources and SVG exports.
-- [Requirement schema](docs/schema.md) and [pilot corpus](corpus/214-004010/README.md).
+- [Architecture diagrams](docs/diagrams): Graphviz and Mermaid sources with SVG exports.
+- [API contract](schema/openapi.yaml), [requirement schema](docs/schema.md) and [pilot corpus](corpus/214-004010/README.md).
 - Tracker: [YouTrack project DIP](https://edi-ide.youtrack.cloud/projects/DIP) and its [Kanban board](https://edi-ide.youtrack.cloud/agiles/204-1/current).
 
 ## Repository layout
 
 ```
-schema/              JSON schema of a normalized guide
+schema/              API contract, JSON schemas of a guide and a comparison report
 corpus/214-004010/   hand-normalized guides with page evidence
-extractor/           PDF to schema, layout parsers, evaluation, tests
-backend/             Go: comparison engine, CLI edi, API skeleton, tests
+extractor/           PDF to schema: layout parsers, HTTP service, evaluation, tests
+backend/             Go: comparison engine, guide library, REST API, CLI edi, tests
+web/                 React viewer
+prototype/           clickable viewer shown at pre-defense 1
+tests/               test of the whole system
 docs/                report, schema description, diagrams
 .github/workflows/   CI
 ```
 
 ## Run and test
 
-Requirements: Go (version in `backend/go.mod`), Python 3.12, poppler (`pdftotext`). The guide PDFs are not stored here; download them from the URLs in `corpus/214-004010/guides/*.json` into `pdfs/<guide id>.pdf`.
+The whole system needs only Docker:
 
 ```sh
-go -C backend test ./...
-python3 -m unittest extractor.test_extractor
+docker compose up --build
+```
+
+Open http://localhost:3000, import the PDF guides of two partners, select both and compare them. The guide PDFs are not stored here; download them from the URLs in `corpus/214-004010/guides/*.json` into `pdfs/<guide id>.pdf`. With the system running, `tests/system.sh http://localhost:3000 pdfs` checks it on the pilot guides.
+
+Tests and command-line tools need Go (version in `backend/go.mod`), Python 3.12, poppler (`pdftotext`) and Node.js 24:
+
+```sh
+docker compose up -d postgres
+TEST_DATABASE_URL=postgres://edi:edi@localhost:5432/edi go -C backend test ./...
+python3 -m unittest discover -s extractor -t .
+npm --prefix web ci && npm --prefix web test
 
 go -C backend build -o ../edi ./cmd/edi
 guides="corpus/214-004010/guides/chr-214.json corpus/214-004010/guides/kbx-214.json corpus/214-004010/guides/domtar-214.json"
@@ -76,9 +89,6 @@ guides="corpus/214-004010/guides/chr-214.json corpus/214-004010/guides/kbx-214.j
 
 python3 -m extractor extract pdfs/kbx-214.pdf --meta corpus/214-004010/guides/kbx-214.json -o kbx.json
 python3 -m extractor evaluate kbx.json corpus/214-004010/guides/kbx-214.json
-
-docker compose up --build
-curl localhost:8080/healthz
 ```
 
 CI runs all of this on every pull request, including the download of the PDFs and the check of their SHA-256.
