@@ -39,6 +39,13 @@ services:
       extractor:
         condition: service_healthy
 
+  web:
+    build: ./web
+    ports:
+      - "3000:8080"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
   pdfs:

@@ -53,6 +53,23 @@ jobs:
       - run: python -m unittest discover -s extractor -t . -v
       - run: docker build -t edi-extractor extractor
 
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run generate && git diff --exit-code src/schema.d.ts
+      - run: npm test
+      - run: docker build -t edi-web .
+
   pilot:
     runs-on: ubuntu-latest
     defaults:
