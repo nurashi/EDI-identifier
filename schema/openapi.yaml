@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: EDI-identifier API
+  version: 1.0.0
+  description: Import of partner implementation guides and comparison of their requirements.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      operationId: health
+      summary: Report that the service is running
+      responses:
+        "200":
+          description: The service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: ok }
+  /api/guides:
+    get:
+      operationId: listGuides
+      summary: List the stored guide versions
+      responses:
+        "200":
+          description: Guide versions ordered by partner and number
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/GuideVersion" }
+    post:
+      operationId: importGuide
+      summary: Import a guide from its PDF
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/GuideUpload" }
+      responses:
+        "200":
+          description: This PDF is already stored, its existing version is returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuideVersion" }
+        "201":
+          description: A new guide version was created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuideVersion" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+  /api/guides/{id}:
+    get:
+      operationId: getGuide
+      summary: Return one guide version with its requirements
+      parameters:
+        - $ref: "#/components/parameters/GuideID"
+      responses:
+        "200":
+          description: The normalized guide
+          content:
+            application/json:
+              schema: { $ref: "guide.schema.json" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/guides/{id}/pdf:
+    get:
+      operationId: getGuidePDF
+      summary: Return the source PDF of a guide version
+      parameters:
+        - $ref: "#/components/parameters/GuideID"
+      responses:
+        "200":
+          description: The PDF exactly as it was imported
+          content:
+            application/pdf: {}
+        "404": { $ref: "#/components/responses/Error" }
+  /api/comparison:
+    get:
+      operationId: compareGuides
+      summary: Compare two guide versions
+      parameters:
+        - $ref: "#/components/parameters/Left"
+        - $ref: "#/components/parameters/Right"
+      responses:
+        "200":
+          description: Every finding with its pages and excerpts in both guides
+          content:
+            application/json:
+              schema: { $ref: "report.schema.json#/$defs/report" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/comparison.csv:
+    get:
+      operationId: exportComparison
+      summary: Export the comparison of two guide versions as a table
+      parameters:
+        - $ref: "#/components/parameters/Left"
+        - $ref: "#/components/parameters/Right"
+      responses:
+        "200":
+          description: One row per finding
+          content:
+            text/csv: {}
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    GuideID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    Left:
+      name: left
+      in: query
+      required: true
+      schema: { type: string }
+    Right:
+      name: right
+      in: query
+      required: true
+      schema: { type: string }
+  responses:
+    Error:
+      description: The request was not fulfilled
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    GuideUpload:
+      type: object
+      required: [file, partner, partner_role, transaction_set, version]
+      properties:
+        file:
+          type: string
+          contentMediaType: application/pdf
+        partner: { type: string, minLength: 1 }
+        partner_role: { enum: [shipper, 3pl, carrier, other] }
+        transaction_set: { type: string, pattern: "^[0-9]{3}$" }
+        version: { type: string, pattern: "^[0-9]{6}$" }
+        revision: { type: string }
+        revision_date: { type: string, format: date }
+        url: { type: string, format: uri }
+    GuideVersion:
+      type: object
+      required: [guide, number, requirements, flagged, imported_at]
+      properties:
+        guide: { $ref: "guide.schema.json#/$defs/guide" }
+        number:
+          type: integer
+          minimum: 1
+          description: Counts the versions of one partner's guide
+        requirements: { type: integer, minimum: 0 }
+        flagged:
+          type: integer
+          minimum: 0
+          description: Requirements with text that a person has to read
+        imported_at: { type: string, format: date-time }

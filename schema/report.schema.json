@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Comparison reports",
+  "type": "array",
+  "items": { "$ref": "#/$defs/report" },
+  "$defs": {
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "right", "findings", "left_only", "right_only"],
+      "properties": {
+        "left": { "type": "string" },
+        "right": { "type": "string" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "left_only": { "type": "array", "items": { "$ref": "#/$defs/absent" } },
+        "right_only": { "type": "array", "items": { "$ref": "#/$defs/absent" } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left_key", "right_key", "alignment", "category", "verdict", "left", "right",
+        "left_pages", "right_pages", "left_evidence", "right_evidence"
+      ],
+      "properties": {
+        "left_key": { "type": "string" },
+        "right_key": { "type": "string" },
+        "alignment": { "enum": ["exact", "qualifier"] },
+        "category": { "enum": ["usage", "codes", "repetition", "condition"] },
+        "verdict": { "enum": ["same", "different", "one_side", "review"] },
+        "left": { "type": "string" },
+        "right": { "type": "string" },
+        "detail": { "type": "string" },
+        "left_pages": { "$ref": "#/$defs/pages" },
+        "right_pages": { "$ref": "#/$defs/pages" },
+        "left_evidence": { "$ref": "#/$defs/evidence" },
+        "right_evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "absent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "pages", "evidence"],
+      "properties": {
+        "key": { "type": "string" },
+        "pages": { "$ref": "#/$defs/pages" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "guide.schema.json#/$defs/evidence" }
+    }
+  }
+}
