@@ -15,13 +15,30 @@ services:
       timeout: 3s
       retries: 10
 
+  extractor:
+    build: ./extractor
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
+    environment:
+      DATABASE_URL: postgres://edi:edi@postgres:5432/edi
+      EXTRACTOR_URL: http://extractor:8000
+      PDF_DIR: /data/pdfs
     ports:
       - "8080:8080"
+    volumes:
+      - pdfs:/data/pdfs
     depends_on:
       postgres:
+        condition: service_healthy
+      extractor:
         condition: service_healthy
 
 volumes:
   pgdata:
+  pdfs:

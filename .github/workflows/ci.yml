@@ -11,6 +11,17 @@ env:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: edi
+          POSTGRES_USER: edi
+          POSTGRES_PASSWORD: edi
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U edi -d edi" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://edi:edi@localhost:5432/edi
     defaults:
       run:
         working-directory: backend
@@ -28,7 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: pipx run check-jsonschema --check-metaschema schema/guide.schema.json
+      - run: pipx run check-jsonschema --check-metaschema schema/*.schema.json
+      - run: pipx run openapi-spec-validator schema/openapi.yaml
       - run: pipx run check-jsonschema --schemafile schema/guide.schema.json corpus/214-004010/guides/*.json
 
   extractor:
@@ -64,6 +76,7 @@ jobs:
       - run: ./edi evidence -pdfs pdfs $GUIDES | tee evidence.txt
       - run: ./edi align $GUIDES | tee alignment.txt
       - run: ./edi diff -json diff.json -csv diff.csv $GUIDES | tee diff.txt
+      - run: pipx run check-jsonschema --schemafile schema/report.schema.json diff.json
       - name: Extract guides from PDF
         run: |
           mkdir extracted evaluation
