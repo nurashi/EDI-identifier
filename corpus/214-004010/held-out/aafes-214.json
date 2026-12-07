@@ -1,0 +1,1121 @@
+{
+  "guide": {
+    "id": "aafes-214",
+    "partner": "Army and Air Force Exchange Service",
+    "partner_role": "shipper",
+    "transaction_set": "214",
+    "version": "004010",
+    "modes": [
+      "truckload"
+    ],
+    "revision": "214V4010 (004010), page footer dated February 26, 2009",
+    "revision_date": "2009-02-26",
+    "source": {
+      "url": "https://www.aafes.com/edi/PDF/214v41.pdf",
+      "sha256": "df2c4cf8f8e1b9c9d5e0a0e3197ad192cb3ef1b8805941d4da457c49be52d597",
+      "retrieved": "2026-12-07",
+      "pages": 18
+    }
+  },
+  "requirements": [
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "Mandatory"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "At least one of B1001 or B1006 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "Only one of B1001 or B1005 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either B1005 or B1006 is present, then the other is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "This segment and elements B1001, B1002 and B1003 are required by AAFES."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 4,
+          "excerpt": "B10 Segment: Beginning Segment for Transportation Carrier Shipment Status Message Position: 020 Loop: Level: Mandatory Usage: 1",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 4,
+          "excerpt": "1 At least one of B1001 or B1006 is required. / 2 Only one of B1001 or B1005 may be present. / 3 If either B1005 or B1006 is present, then the other is required. / This segment and elements B1001, B1002 and B1003 are required by AAFES.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1001"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "evidence": [
+        {
+          "page": 4,
+          "excerpt": "X AN 1/30 R B1001 127 Reference Identification",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1002"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "evidence": [
+        {
+          "page": 4,
+          "excerpt": "R B1002 145 Shipment Identification Number O AN 1/30",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1003"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "M"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 4,
+          "excerpt": "M B1003 140 Standard Carrier Alpha Code M ID 2/4",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 300,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "At least one of L1101 or L1103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either L1101 or L1102 is present, then the other is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "This segment and elements L1101 and L1102 are required by AAFES."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 5,
+          "excerpt": "L11 Segment: Business Instructions and Reference Number Position: 030 Loop: Level: Optional Usage: 300",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 5,
+          "excerpt": "1 At least one of L1101 or L1103 is required. / 2 If either L1101 or L1102 is present, then the other is required. / This segment and elements L1101 and L1102 are required by AAFES.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The usage field says Optional, while the segment note says the segment is required by AAFES."
+      }
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "evidence": [
+        {
+          "page": 5,
+          "excerpt": "X AN 1/30 R L1101 127 Reference Identification",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "PO"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 5,
+          "excerpt": "R L1102 128 Reference Identification Qualifier X ID 2/3 / PO Purchase Order Number",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "Optional (Recommended)"
+      },
+      "max_use": 1,
+      "loop_repeat": 999999,
+      "evidence": [
+        {
+          "page": 11,
+          "excerpt": "LX Segment: Assigned Number Position: 130 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "Segments not required by the standards, but required by AAFES, are marked \"RECOMMENDED\".",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "999999 LOOP ID - 0200 / 11 130 LX Assigned Number O",
+          "supports": [
+            "loop_repeat"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The segment table on page 1 prints the Loop Repeat column apart from its rows in the layout text; 999999 for loop 0200 is read from the table as drawn."
+      }
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ],
+        "element": "LX01"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "M"
+      },
+      "evidence": [
+        {
+          "page": 11,
+          "excerpt": "M LX01 554 Assigned Number",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "Optional (Recommended)"
+      },
+      "max_use": 1,
+      "loop_repeat": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "Only one of AT701 or AT703 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT701 or AT702 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT703 or AT704 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If AT706 is present, then AT705 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If AT707 is present, then AT706 is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "This segment is required by AAFES."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 12,
+          "excerpt": "AT7 Segment: Shipment Status Details Position: 140 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "Segments not required by the standards, but required by AAFES, are marked \"RECOMMENDED\".",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "130 LX Assigned Number O 10 LOOP ID - 0205",
+          "supports": [
+            "loop_repeat"
+          ]
+        },
+        {
+          "page": 12,
+          "excerpt": "1 Only one of AT701 or AT703 may be present. / 2 If either AT701 or AT702 is present, then the other is required. / 3 If either AT703 or AT704 is present, then the other is required. / 4 If AT706 is present, then AT705 is required. / 5 If AT707 is present, then AT706 is required. / This segment is required by AAFES.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The segment table on page 1 prints the Loop Repeat column apart from its rows in the layout text; 10 for loop 0205 is read from the table as drawn."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT701"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "A3",
+          "A7",
+          "A9",
+          "AF",
+          "AG",
+          "AH",
+          "AI",
+          "AJ",
+          "AP",
+          "AV",
+          "B6",
+          "BA",
+          "BC",
+          "D1",
+          "J1",
+          "K1",
+          "OO",
+          "P1",
+          "R1",
+          "RL",
+          "S1",
+          "SD",
+          "X1",
+          "X2",
+          "X4"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "This element must be sent in by carrier"
+        },
+        {
+          "kind": "context",
+          "text": "AF Carrier Departed Pick-up Location with Shipment This code is required, if TMS shipment, in order to pay TS210."
+        },
+        {
+          "kind": "context",
+          "text": "B6 Estimated to Arrive at Carrier Terminal If TMS and information is available, please send."
+        },
+        {
+          "kind": "context",
+          "text": "D1 Completed Unloading at Delivery Location This code is required, if TMS shipment, in order to pay TS210."
+        },
+        {
+          "kind": "context",
+          "text": "X1 Arrived at Delivery Location This code is required, if TMS shipment, in order to pay TS210."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 12,
+          "excerpt": "X ID 2/2 R AT701 1650 Shipment Status Code",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 12,
+          "excerpt": "This element must be sent in by carrier A3 Shipment Returned to Shipper A7 Refused by Consignee A9 Shipment Damaged AF Carrier Departed Pick-up Location with Shipment This code is required, if TMS shipment, in order to pay TS210. / AG Estimated Delivery AH Attempted Delivery AI Shipment has been Reconsigned AJ Tendered for Delivery AP Delivery Not Completed AV Available for Delivery B6 Estimated to Arrive at Carrier Terminal If TMS and information is available, please send. / BA Connecting Line or Cartage Pick-up BC Storage in Transit D1 Completed Unloading at Delivery Location This code is required, if TMS shipment, in order to pay TS210. / J1 Delivered to Connecting Line K1 Arrived at Customs OO Paperwork Received - Did not Receive Shipment or Equipment P1 Departed Terminal Location R1 Received from Prior Carrier RL Rail Departure from Origin Intermodal Ramp S1 Trailer Spotted at Consignee's Location",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        },
+        {
+          "page": 13,
+          "excerpt": "SD Shipment Delayed X1 Arrived at Delivery Location This code is required, if TMS shipment, in order to pay TS210. / X2 Estimated Date and/or Time of Arrival at Consignee's Location X4 Arrived at Terminal Location",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT702"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "A5",
+          "AD",
+          "AW",
+          "B2",
+          "BH",
+          "BI",
+          "BS",
+          "CA",
+          "HB",
+          "NS",
+          "S1"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "This element must be sent in by carrier"
+        }
+      ],
+      "evidence": [
+        {
+          "page": 13,
+          "excerpt": "R AT702 1651 Shipment Status or Appointment Reason Code X ID 2/2",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 13,
+          "excerpt": "This element must be sent in by carrier A5 Unable to Locate AD Customer Requested Future Delivery AW Past Cut-off Time B2 Trap for Customer BH Insufficient Time to Complete Delivery BI Cartage Agent BS Refused by Customer CA Customs (Import or Export) HB Held Pending Appointment NS Normal Status S1 Delivery Shortage",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT705"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "If TMS, this element is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 13,
+          "excerpt": "R AT705 373 Date X DT 8/8 / Date expressed as CCYYMMDD If TMS, this element is required.",
+          "supports": [
+            "usage",
+            "conditions"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT706"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "If TMS, this element is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 13,
+          "excerpt": "R AT706 337 Time X TM 4/8 / are expressed as follows: D = tenths (0-9) and DD = hundredths (00-99) If TMS, this element is required.",
+          "supports": [
+            "usage",
+            "conditions"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT707"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "evidence": [
+        {
+          "page": 13,
+          "excerpt": "AT707 623 Time Code O ID 2/2 / Refer to 004010 Data Element Dictionary for acceptable code values.",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "Optional (Recommended)"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If MS101 is present, then at least one of MS102 or MS103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "Only one of MS101 or MS104 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS102 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS103 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either MS104 or MS105 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS106 is present, then MS104 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS107 is present, then MS105 is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 14,
+          "excerpt": "MS1 Segment: Equipment, Shipment, or Real Property Location Position: 143 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "Segments not required by the standards, but required by AAFES, are marked \"RECOMMENDED\".",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 14,
+          "excerpt": "1 If MS101 is present, then at least one of MS102 or MS103 is required. / 2 Only one of MS101 or MS104 may be present. / 3 If MS102 is present, then MS101 is required. / 4 If MS103 is present, then MS101 is required. / 5 If either MS104 or MS105 is present, then the other is required. / 6 If MS106 is present, then MS104 is required. / 7 If MS107 is present, then MS105 is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "If TMS, this element is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 14,
+          "excerpt": "X AN 2/30 R MS101 19 City Name Free-form text for city name If TMS, this element is required.",
+          "supports": [
+            "usage",
+            "conditions"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "If TMS, this element is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 14,
+          "excerpt": "R MS102 156 State or Province Code X ID 2/2 Code (Standard State/Province) as defined by appropriate government agency If TMS, this element is required.",
+          "supports": [
+            "usage",
+            "codes",
+            "conditions"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If either MS201 or MS202 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS204 is present, then MS202 is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 15,
+          "excerpt": "MS2 Segment: Equipment or Container Owner and Type Position: 146 Loop: 0205 Optional (Recommended) Level: Usage: Optional 1",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 15,
+          "excerpt": "1 If either MS201 or MS202 is present, then the other is required. / 2 If MS204 is present, then MS202 is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS201"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 15,
+          "excerpt": "Standard Carrier Alpha Code X ID 2/4 MS201 140 Standard Carrier Alpha Code",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS202"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 15,
+          "excerpt": "MS202 207 Equipment Number X AN 1/10",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "Optional (Recommended)"
+      },
+      "max_use": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If any of AT801 AT802 or AT803 is present, then all are required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT806 or AT807 is present, then the other is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "This segment and below elements are required by AAFES."
+        },
+        {
+          "kind": "context",
+          "text": "If TMS, elements AT802 and AT803 must be sent."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "AT8 Segment: Shipment Weight, Packaging and Quantity Data Position: 200 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) 10",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "Segments not required by the standards, but required by AAFES, are marked \"RECOMMENDED\".",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 17,
+          "excerpt": "1 If any of AT801 AT802 or AT803 is present, then all are required. / 2 If either AT806 or AT807 is present, then the other is required. / This segment and below elements are required by AAFES. If TMS, elements AT802 and AT803 must be sent.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT801"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "G",
+          "N"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "X ID 1/2 R AT801 187 Weight Qualifier / G Gross Weight N Actual Net Weight",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT802"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "L"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "R AT802 188 Weight Unit Code X ID 1/1 / L Pounds",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT803"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "R AT803 81 Weight X R 1/10",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT804"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "R"
+      },
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "R AT804 80 Lading Quantity O N0 1/7",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 1,
+          "excerpt": "All elements marked with \"R\" are required by AAFES and must always be received by AAFES. / All unmarked elements may be transmitted as necessary in their respective segments.",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    }
+  ]
+}
