@@ -1,0 +1,1220 @@
+{
+  "guide": {
+    "id": "infor-nexus-214",
+    "partner": "Infor Nexus",
+    "partner_role": "other",
+    "transaction_set": "214",
+    "version": "004010",
+    "modes": [
+      "truckload",
+      "ltl"
+    ],
+    "revision": "Version 18.6, page footer dated 11/05/2018; change log to 19.6, Sep 17, 2019",
+    "revision_date": "2019-09-17",
+    "source": {
+      "url": "https://developer.infornexus.com/axml/integration/Milestone/v310/MIG/Milestone310_In_X122144010_TRUCK_MIG.pdf",
+      "sha256": "5d593189227e8d51d74e9a22aa53c7227be945c5e06abf8b21d02cdc4ed5c1f2",
+      "retrieved": "2026-12-07",
+      "pages": 32
+    }
+  },
+  "requirements": [
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "R0106 - At least one of B1001 or B1006 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "E0105 - Only one of B1001 or B1005 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0506 - If either B1005 or B1006 is present, then the other is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "020 B10 Beginning Segment for M",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "Pos: 020 Max: 1 / Heading - Mandatory / User Option (Usage): GTN Required",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "R0106 - At least one of B1001 or B1006 is required. / E0105 - Only one of B1001 or B1005 may be present. / P0506 - If either B1005 or B1006 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1001"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "For Truck FTL, Trucker’s PRO Number is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 9,
+          "excerpt": "AN 1/30 GTN Required B1001 127 Reference Identification X",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "Note 1: For Truck FTL, Trucker / s PRO Number is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1002"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "For Truck FTL, Shipper Issued Bill of Lading is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 9,
+          "excerpt": "B1002 145 Shipment Identification Number O AN 1/30 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "Note 2: For Truck FTL, Shipper Issued Bill of Lading is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1003"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 9,
+          "excerpt": "B1003 140 Standard Carrier Alpha Code M ID 2/4 GTN Required",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "max_use": 300,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "R0103 - At least one of L1101 or L1103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0102 - If either L1101 or L1102 is present, then the other is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "030 L11 Business Instructions and O",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "Pos: 030 Max: 300 / User Option (Usage): GTN Required",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "R0103 - At least one of L1101 or L1103 is required. / P0102 - If either L1101 or L1102 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "IF L1102=’EQ’, set to Truck Trailer # for Truck"
+        },
+        {
+          "kind": "semantic",
+          "text": "IF L1102=’19‘, set to the visibility customer’s Division Identifier <DivisionIdentifier>"
+        },
+        {
+          "kind": "semantic",
+          "text": "IF L1102=’SCA’, set to Operational Carrier’s Name"
+        },
+        {
+          "kind": "semantic",
+          "text": "IF L1102=’SN’, set to Seal Number"
+        },
+        {
+          "kind": "semantic",
+          "text": "IF L1102=’LV’, the value in L1101 represents either Trailer license plate or Tractor license plate, depending on the value provided in the L1103"
+        },
+        {
+          "kind": "semantic",
+          "text": "IF L1102 = 'BM', the value in L1101 represents the SubBL number"
+        },
+        {
+          "kind": "context",
+          "text": "The requirement for references is dependent upon specific customer needs. Please work with your Infor Nexus Contact to determine if and which references may be required. Below are general guidelines by mode. For Truck mode, no additional references are generally required."
+        },
+        {
+          "kind": "semantic",
+          "text": "If L1102 = \"LV\" then both, L1101 and L1103, are required"
+        }
+      ],
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "AN 1/30 GTN Required L1101 127 Reference Identification X",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "set to Truck Trailer # for Truck / set to the visibility customer / set to Operational Carrier / set to Seal Number / the value in L1101 represents either Trailer license plate or Tractor license plate, depending on the value provided in the L1103 / IF L1102 = 'BM', the value in L1101 represents the SubBL number",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "The requirement for references is dependent upon specific customer needs. / For Truck mode, no additional references are generally required. / If L1102 = \"LV\" then both, L1101 and L1103, are required",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "L1102 128 Reference Identification Qualifier X ID 2/3 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "SCA Standard Carrier Alpha Code (SCAC) / BM SubBL number All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1103"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "If L1102 = \"LV\" then two possible values for L1103 are: - \"LVTractor\" - \"LVTrailer\""
+        }
+      ],
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "L1103 352 Description X AN 1/80 GTN Optional",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "If L1102 = \"LV\" then two possible values for L1103 are: - \"LVTractor\" - \"LVTrailer\"",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "max_use": 1,
+      "loop_repeat": 999999,
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "999999 / LOOP ID - 0200 130 LX Assigned Number O",
+          "supports": [
+            "usage",
+            "loop_repeat"
+          ]
+        },
+        {
+          "page": 18,
+          "excerpt": "Max: 1 / Loop: 0200 Elements: 1 User Option (Usage): GTN Required",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The segment table on page 3 prints the Repeat column apart from its rows in the layout text; 999999 for loop 0200 is read from the table as drawn."
+      }
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ],
+        "element": "LX01"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 18,
+          "excerpt": "1/6 GTN Required LX01 554 Assigned Number M N0",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "max_use": 1,
+      "loop_repeat": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "E0103 - Only one of AT701 or AT703 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0102 - If either AT701 or AT702 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0304 - If either AT703 or AT704 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0605 - If AT706 is present, then AT705 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0706 - If AT707 is present, then AT706 is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "LOOP ID - 0205 140 AT7 Shipment Status Details O",
+          "supports": [
+            "usage",
+            "loop_repeat"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "AT7 Shipment Status Details Max: 1 / Loop: 0205 Elements: 7 User Option (Usage): GTN Required",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 20,
+          "excerpt": "E0103 - Only one of AT701 or AT703 may be present. / P0102 - If either AT701 or AT702 is present, then the other is required. / P0304 - If either AT703 or AT704 is present, then the other is required. / C0605 - If AT706 is present, then AT705 is required. / C0706 - If AT707 is present, then AT706 is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The segment table on page 3 prints the Repeat column apart from its rows in the layout text; 10 for loop 0205 is read from the table as drawn."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT701"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "AF",
+          "D1",
+          "X2"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "2/2 GTN Optional AT701 1650 Shipment Status Code X ID",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "Code indicating the status of a shipment (Infor Nexus Standard Mappings) Code Name AF Truck Picked up (Dest.) D1 Truck Delivered (Dest.) X2 Truck Est. Delivery (Dest.)",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT702"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Report if/when applicable to the AT701 status <MilestoneReasonCode>"
+        }
+      ],
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "AT702 1651 Shipment Status or Appointment Reason Code X ID 2/2 GTN Optional",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "Report if/when applicable to the AT701 status <MilestoneReasonCode> / NS Normal Status All valid standard codes can be used.",
+          "supports": [
+            "conditions",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT703"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "When reporting appointment Milestones, the Appointment Status Code should be placed in AT703 and AT701 should be blank."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "Shipment Appointment Status Code X ID 2/2 GTN Optional",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "AA - Scheduled Pickup (Dest.) AB - Scheduled Delivery (Dest.) All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        },
+        {
+          "page": 20,
+          "excerpt": "Note 2: When reporting appointment Milestones, the Appointment Status Code should be placed in AT703 and AT701 should be blank.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT704"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Report if/when applicable to the AT701 status <MilestoneReasonCode>"
+        }
+      ],
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "(Dest.) All valid standard codes can be used. Shipment Status or Appointment Reason Code X ID 2/2 GTN Optional",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "Report if/when applicable to the AT701 status <MilestoneReasonCode> / NS Normal Status All valid standard codes can be used.",
+          "supports": [
+            "conditions",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT705"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 20,
+          "excerpt": "AT705 373 Date X DT 8/8 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT706"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 20,
+          "excerpt": "337 Time X TM 4/8 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT707"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "If a value other than ‘UT’ is supplied, than LOCAL TIME is assumed based on the MS1 data. NOTE:If LT (Local Time) is provided and a location is not able to be resolved either from the Location Code or the free text city name/country in the MS1 segment, then GTNx will store the timezone as UT."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 20,
+          "excerpt": "623 Time Code O ID 2/2 GTN Optional",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 20,
+          "excerpt": "LT Local Time UT Universal Time Coordinate All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        },
+        {
+          "page": 20,
+          "excerpt": "is supplied, than LOCAL TIME is assumed based on the MS1 data. / will store the timezone as UT.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "L010203 - If MS101 is present, then at least one of MS102 or MS103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "E0104 - Only one of MS101 or MS104 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0201 - If MS102 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0301 - If MS103 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0405 - If either MS104 or MS105 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0604 - If MS106 is present, then MS104 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "C0705 - If MS107 is present, then MS105 is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "143 MS1 Equipment, Shipment, or Real O",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 21,
+          "excerpt": "Pos: 143 Max: 1 / User Option (Usage): GTN Required",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 21,
+          "excerpt": "L010203 - If MS101 is present, then at least one of MS102 or MS103 is required. / E0104 - Only one of MS101 or MS104 may be present. / C0201 - If MS102 is present, then MS101 is required. / C0301 - If MS103 is present, then MS101 is required. / P0405 - If either MS104 or MS105 is present, then the other is required. / C0604 - If MS106 is present, then MS104 is required. / C0705 - If MS107 is present, then MS105 is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "When using UNLOCODES, set to the UNLOCODE value. When using Schedule D, set to the Schedule D value. When using Schedule K, set to Schedule K value. When using IATA, set to IATA Airport Code value. When using Mutually Defined City Codes, set to the sender’s mutually defined city code value.When using a city/state/country lookup, set to the city name as spelled by the UN Location Code registry for that city."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 21,
+          "excerpt": "MS101 19 City Name X AN 2/30 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 21,
+          "excerpt": "Note 1: When using UNLOCODES, set to the UNLOCODE value. / as spelled by the UN Location Code registry for that city.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "When using UNLOCODES, set to ‘UN’ When using Schedule D, set to ‘0D’ When using Schedule K, set to ‘0K’ When using IATA, set to ‘0I’ When using Mutually Defined City Codes, set to ‘ZZ’When using a city/state/country lookup, set to the actual state or province code, when applicable."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 21,
+          "excerpt": "MS102 156 State or Province Code X ID 2/2 GTN Optional",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        },
+        {
+          "page": 21,
+          "excerpt": "Note 2: When using UNLOCODES, set to / set to the actual state or province code, when applicable.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS103"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 21,
+          "excerpt": "MS103 26 Country Code X ID 2/3 GTN Required",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "K1",
+        "position": "170",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "max_use": 10,
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "170 K1 Remarks O",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 22,
+          "excerpt": "Pos: 170 Max: 10 / Loop: 0200 Elements: 2 User Option (Usage): GTN Optional",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "K1",
+        "position": "170",
+        "loop": [
+          "0200"
+        ],
+        "element": "K101"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "excerpt": "1/30 GTN Required K101 61 Free-Form Message M",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "GTN Optional"
+      },
+      "max_use": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "P010203 - If either AT801, AT802 or AT803 are present, then the others are required."
+        },
+        {
+          "kind": "syntax",
+          "text": "P0607 - If either AT806 or AT807 is present, then the other is required."
+        },
+        {
+          "kind": "context",
+          "text": "AT801, AT802, AT803, AT804, AT807 are required for when reporting Status for Truck Shipments."
+        },
+        {
+          "kind": "semantic",
+          "text": "At least one of the three types of Weight must be reported. To report multiple weight types, provide separate AT8 segments, and repeat the same Lading Quantity and Volume elements in each instance."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "200 AT8 Shipment Weight, Packaging and O",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "Pos: 200 Max: 10 / User Option (Usage): GTN Optional",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "P010203 - If either AT801, AT802 or AT803 are present, then the others are required. / P0607 - If either AT806 or AT807 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 24,
+          "excerpt": "Note 1: AT801, AT802, AT803, AT804, AT807 are required for when reporting Status for Truck Shipments. / Note 2: At least one of the three types of Weight must be reported.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The segment is GTN Optional, but Note 1 requires AT801, AT802, AT803, AT804 and AT807 when reporting status for truck shipments."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT801"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "1/2 GTN Required AT801 187 Weight Qualifier X",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "B Billed Weight G Gross Weight A1 Dimensional Weight All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT802"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "AT802 188 Weight Unit Code X 1/1 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "K Kilograms L Pounds All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT803"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "AT803 81 Weight X 1/10 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT804"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "AT804 80 Lading Quantity O 1/7 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT806"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "AT806 184 Volume Unit Qualifier X 1/1 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "E Cubic Feet X Cubic Meters All valid standard codes can be used.",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT807"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "required",
+        "declared_label": "GTN Required"
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "excerpt": "AT807 183 Volume X 1/8 GTN Required",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    }
+  ]
+}
