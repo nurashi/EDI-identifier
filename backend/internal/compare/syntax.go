@@ -30,16 +30,20 @@ var sentences = []struct {
 	pattern *regexp.Regexp
 	read    func(groups []string) []implication
 }{
-	{regexp.MustCompile(`^(` + elements + `) (?:is|are) required$`), required},
-	{regexp.MustCompile(`^At least one of (` + elements + `) is required$`), atLeastOne},
-	{regexp.MustCompile(`^Only one (?:of )?(` + elements + `) may be present$`), exclusive},
-	{regexp.MustCompile(`^If either (` + elements + `) (?:is|are) present,? then the others? (?:is|are) required$`), paired},
-	{regexp.MustCompile(`^If (` + element + `) is present,? then (` + elements + `) (?:is|are) required$`), conditional},
-	{regexp.MustCompile(`^If (` + element + `) is present,? then at least one of (` + elements + `) is required$`), listConditional},
+	{sentence(`(` + elements + `) (?:is|are) required`), required},
+	{sentence(`At least one of (` + elements + `) is required`), atLeastOne},
+	{sentence(`Only one (?:of )?(` + elements + `) may be present`), exclusive},
+	{sentence(`If either (` + elements + `) (?:is|are) present,? then the others? (?:is|are) required`), paired},
+	{sentence(`If (` + element + `) is present,? then (` + elements + `) (?:is|are) required`), conditional},
+	{sentence(`If (` + element + `) is present,? then at least one of (` + elements + `) is required`), listConditional},
+}
+
+func sentence(pattern string) *regexp.Regexp {
+	return regexp.MustCompile(`(?i)^` + pattern + `$`)
 }
 
 func names(list string) []string {
-	return elementNames.FindAllString(list, -1)
+	return elementNames.FindAllString(strings.ToUpper(list), -1)
 }
 
 func required(groups []string) []implication {
@@ -84,7 +88,7 @@ func listConditional(groups []string) []implication {
 
 func demand(given []string, list string) []implication {
 	then := names(list)
-	if strings.Contains(list, " or ") {
+	if strings.Contains(strings.ToLower(list), " or ") {
 		return []implication{{given: given, then: then}}
 	}
 	out := make([]implication, len(then))

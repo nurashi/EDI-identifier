@@ -80,6 +80,16 @@ func TestDiffSyntax(t *testing.T) {
 			verdict: Different,
 			detail:  "only in l: L1101 is required",
 		},
+		"capital letters": {
+			left:    []string{"P0102 - If either AT701 or AT702 is present, then the other is required."},
+			right:   []string{"IF EITHER AT701 OR AT702 IS PRESENT, THEN THE OTHER IS REQUIRED."},
+			verdict: Same,
+		},
+		"sentence in lower case": {
+			left:    []string{"C0201 - If MS102 is present, then MS101 is required."},
+			right:   []string{"if MS102 is present, then MS101 is required"},
+			verdict: Same,
+		},
 		"exclusion in another order": {
 			left:    []string{"E0103 - Only one of AT701 or AT703 may be present."},
 			right:   []string{"Only one AT703 or AT701 may be present."},
