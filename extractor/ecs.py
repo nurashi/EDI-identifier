@@ -78,7 +78,7 @@ class Parser:
             self.elem.type = m.group(3)
             seg.elements.append(self.elem)
             self.mode = "element"
-            self.unfinished = m.span(4) if m.group(4) == "Not" else None
+            self.unfinished = (page, *m.span(4)) if m.group(4) == "Not" else None
             return
         if text in ("Syntax Rules:", "Semantics:"):
             self.mode, self.elem = ("syntax" if text == "Syntax Rules:" else "semantic"), None
@@ -114,13 +114,14 @@ class Parser:
 
     def finish_label(self, page, line):
         unfinished, self.unfinished = self.unfinished, None
-        if unfinished is None or not (m := WRAPPED.search(line)):
+        if unfinished is None or unfinished[0] != page or not (m := WRAPPED.search(line)):
             return False
-        start, end = unfinished
+        _, start, end = unfinished
         if m.start(1) > end or m.end(1) < start:
             return False
+        _, field, excerpt = self.elem.evidence[0]
         self.elem.usage = usage(f"Not {m.group(1)}", self.elem.usage["base"])
-        self.elem.evidence.append((page, "usage", squash(line)))
+        self.elem.evidence[0] = (page, field, f"{excerpt} {squash(line)}")
         return True
 
     def start(self, page, line, m):

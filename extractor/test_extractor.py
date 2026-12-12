@@ -9,7 +9,7 @@ from unittest.mock import patch
 from . import ecs, spec
 from .__main__ import main
 from .evaluate import evaluate, report
-from .model import Segment, requirements
+from .model import Segment, requirements, squash
 
 ECS_LOOP = """
                                                                 Pos: 130             Repeat: 1
@@ -107,20 +107,29 @@ class ECSTest(unittest.TestCase):
     def wrap_at703_usage(self, below):
         wrapped = ECS_SEGMENT.replace("X       ID         2/2              Used\n", f"X       ID         2/2              Not\n{below}\n")
         self.assertNotEqual(wrapped, ECS_SEGMENT)
-        return by_key(ecs.parse([ECS_LOOP, wrapped]))
+        return wrapped, by_key(ecs.parse([ECS_LOOP, wrapped]))
 
     def test_usage_label_wrapped_to_the_next_line(self):
-        reqs = self.wrap_at703_usage(" " * 102 + "recommended")
+        _, reqs = self.wrap_at703_usage(" " * 102 + "recommended")
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"], {"base": "X", "declared": "not_recommended", "declared_label": "Not recommended"})
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"]["values"], ["AA", "AB"])
         self.assertEqual(reqs["0200/0205:AT7/AT701"]["codes"], {"mode": "all_standard", "standard_total": 42})
 
     def test_wrapped_usage_label_shares_its_line_with_the_name(self):
-        reqs = self.wrap_at703_usage(" " * 24 + "Code" + " " * 79 + "used")
+        _, reqs = self.wrap_at703_usage(" " * 24 + "Code" + " " * 79 + "used")
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared_label"], "Not used")
 
+    def test_wrapped_usage_label_is_cited_with_its_element_line(self):
+        page, reqs = self.wrap_at703_usage(" " * 102 + "recommended")
+        evidence = reqs["0200/0205:AT7/AT703"]["evidence"]
+        fragments = [f for e in evidence for f in e["excerpt"].split(" / ")]
+        self.assertIn("AT703 1652 Shipment Appointment Status Code X ID 2/2 Not recommended", fragments)
+        self.assertNotIn("recommended", fragments)
+        for fragment in fragments:
+            self.assertIn(fragment, squash(page))
+
     def test_word_outside_the_usage_column_does_not_finish_the_label(self):
-        reqs = self.wrap_at703_usage(" " * 24 + "Description: codes that may be used")
+        _, reqs = self.wrap_at703_usage(" " * 24 + "Description: codes that may be used")
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared"], "unknown")
 
     def test_loop_repeat_cites_its_page(self):
