@@ -390,7 +390,7 @@ Table: Alignment of use cases, requirements and components
 
 ## 8. Prototype
 
-The prototype consists of the command line with its input and output data, and a clickable viewer prototype on real data.
+This section shows the prototype of pre-defense 1, kept at the tag `prob-period-1`: the command line with its input and output data, and a clickable viewer prototype on real data. Since then it has grown into the running system of section 7, in which engineers work through the web viewer.
 
 - Viewer prototype, opens in the browser: <https://raw.githack.com/nurashi/EDI-identifier/prob-period-1/prototype/viewer.html>
 - Viewer source and generator: <https://github.com/nurashi/EDI-identifier/tree/prob-period-1/prototype>
@@ -456,7 +456,7 @@ A clickable prototype of the viewer, `prototype/viewer.html`, shows the key scen
 
 ![Viewer prototype: C.H. Robinson against KBX, element AT701](images/viewer.png)
 
-In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer (DIP-17) will add the rendered PDF page beside the excerpts and the reviewer's actions (FR3, FR13).
+In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer in `web/` has replaced it; the rendered PDF page beside the excerpts and the reviewer's actions come next (FR3, FR10, FR13).
 
 ## 9. Verification and evaluation plan
 
