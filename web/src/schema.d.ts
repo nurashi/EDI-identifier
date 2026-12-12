@@ -272,6 +272,19 @@ export interface components {
             };
         };
         code_list: string[];
+        texts: string[];
+        value: {
+            level?: components["schemas"]["usage_level"];
+            label?: string;
+            codes?: components["schemas"]["code_list"];
+            all_codes?: boolean;
+            standard_total?: number;
+            reference?: string;
+            max_use?: number;
+            loop_repeat?: number;
+            rules?: components["schemas"]["texts"];
+            unshared?: components["schemas"]["texts"];
+        };
         pages: number[];
         "$defs-evidence": components["schemas"]["evidence"][];
         finding: {
@@ -287,6 +300,10 @@ export interface components {
             right: string;
             left_codes?: components["schemas"]["code_list"];
             right_codes?: components["schemas"]["code_list"];
+            left_value: components["schemas"]["value"];
+            right_value: components["schemas"]["value"];
+            /** @enum {unknown} */
+            stated_by?: "left" | "right" | "both";
             detail?: string;
             left_pages: components["schemas"]["pages"];
             right_pages: components["schemas"]["pages"];

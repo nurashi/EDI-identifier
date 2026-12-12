@@ -35,6 +35,8 @@ const codes: Finding = {
   right: "CT, ET",
   left_codes: ["LT"],
   right_codes: ["CT", "ET"],
+  left_value: { codes: ["LT"], unshared: ["LT"] },
+  right_value: { codes: ["CT", "ET"], unshared: ["CT", "ET"] },
   detail: "only in kbx: LT; only in domtar: CT, ET",
   left_pages: [20],
   right_pages: [14],
