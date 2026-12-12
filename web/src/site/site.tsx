@@ -1,8 +1,8 @@
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "react-router";
 import { Mark } from "../ui/mark";
-import { HeroStage } from "./hero-stage";
 import { Message } from "./message";
+import { Story } from "./story";
 import { Features } from "./features";
 import "./site.css";
 
@@ -44,15 +44,8 @@ export function Site() {
 
       <main>
         <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <h1 id="hero-title">
-              <span className="hero-quiet">Two partners. Two PDF guides.</span>{" "}
-              <span>Every difference, with the page that proves it.</span>
-            </h1>
-            <p className="hero-lede">
-              EDI-identifier reads the X12 implementation guides of your trading partners, lines up their rules, and
-              shows where a message one partner accepts may be rejected by the other.
-            </p>
+          <div className="hero-head">
+            <h1 id="hero-title">Every difference between two EDI guides, with its page</h1>
             <div className="hero-actions">
               <Link to="/workspace" className="site-button primary">
                 Open the workspace
@@ -63,7 +56,7 @@ export function Site() {
               </a>
             </div>
           </div>
-          <HeroStage />
+          <Story />
         </section>
 
         <Features />

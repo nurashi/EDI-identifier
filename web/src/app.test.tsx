@@ -269,11 +269,15 @@ test("the site explains the product and leads to the workspace", async () => {
   expect(
     await screen.findByRole(
       "heading",
-      { level: 1, name: /Every difference, with the page that proves it/ },
+      { level: 1, name: "Every difference between two EDI guides, with its page" },
       { timeout: 5000 },
     ),
   ).toBeTruthy();
   expect(screen.getAllByRole("link", { name: /Open the workspace/ })[0]!.getAttribute("href")).toBe("/workspace");
+  expect(
+    screen.getByRole("figure", { name: /Domtar does not list NS \(AT702, pages 18–19\) or LT \(AT707, page 20\)/ }),
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
   const features = within(screen.getByRole("region", { name: "One workspace for every partner guide" }));
   expect(features.getAllByRole("article")).toHaveLength(6);
   expect(features.getByRole("link", { name: /Jump to L11 VT/ }).getAttribute("href")).toBe(
