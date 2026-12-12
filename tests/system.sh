@@ -3,7 +3,7 @@ set -eu
 
 url=$1
 pdfs=$2
-corpus=corpus/214-004010/guides
+corpus=$(dirname "$0")/../corpus/214-004010/guides
 
 import() {
   meta() { jq -r "$1" "$corpus/$guide.json"; }
