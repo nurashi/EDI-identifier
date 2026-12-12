@@ -1,4 +1,4 @@
-import type { Evidence, Finding } from "./api";
+import type { Evidence, Finding, Statement } from "./api";
 import type { Field } from "./fields";
 
 export type Value = {
@@ -28,10 +28,11 @@ function pageOf(evidence: Evidence[], support: Support): number | undefined {
 
 const stated = (text: string) => text !== "not stated";
 
-function usage(text: string): Value {
-  const [, level = text, label] = /^(.+?) \("(.+)"\)$/.exec(text) ?? [];
-  if (!label) return { text: level };
-  return { text: label, note: label.toLowerCase() === level ? undefined : level };
+function usage({ level, label }: Statement): Value {
+  if (!level) return {};
+  const text = level.replaceAll("_", " ");
+  if (!label) return { text };
+  return { text: label, note: label.toLowerCase() === text ? undefined : text };
 }
 
 function codes(finding: Finding, side: Side): Value {
@@ -48,20 +49,20 @@ function codes(finding: Finding, side: Side): Value {
   };
 }
 
-const LIMITS: { text: string; property: string; support: Support }[] = [
-  { text: "max use", property: "Max use", support: "max_use" },
-  { text: "loop repeat", property: "Loop repeat", support: "loop_repeat" },
-];
+const LIMITS = [
+  { key: "max_use", property: "Max use" },
+  { key: "loop_repeat", property: "Loop repeat" },
+] as const;
 
-function repetitions(finding: Finding): Row[] {
-  const read = (text: string) => new Map(text.split("; ").map((part) => [part.replace(/ \d+$/, ""), /\d+$/.exec(part)?.[0]]));
-  const [left, right] = [read(finding.left), read(finding.right)];
-  return LIMITS.filter(({ text }) => left.get(text) !== right.get(text)).map(({ text, property, support }) => ({
+const limit = (value?: number): Value => (value ? { text: String(value) } : {});
+
+function repetitions({ left_value: left, right_value: right }: Finding): Row[] {
+  return LIMITS.filter(({ key }) => left[key] !== right[key]).map(({ key, property }) => ({
     property,
-    support,
+    support: key,
     kind: "value",
-    left: { text: left.get(text) },
-    right: { text: right.get(text) },
+    left: limit(left[key]),
+    right: limit(right[key]),
   }));
 }
 
@@ -86,7 +87,9 @@ function describe(finding: Finding): Row[] {
   });
   switch (category) {
     case "usage":
-      return [{ property: "Usage", kind: "value", support: "usage", ...both((side) => usage(finding[side])) }];
+      return [
+        { property: "Usage", kind: "value", support: "usage", left: usage(finding.left_value), right: usage(finding.right_value) },
+      ];
     case "codes":
       return [{ property: "Codes", kind: "codes", support: "codes", ...both((side) => codes(finding, side)) }];
     case "repetition":

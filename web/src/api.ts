@@ -3,6 +3,7 @@ import type { components, operations } from "./schema";
 export type GuideVersion = components["schemas"]["GuideVersion"];
 export type Report = operations["compareGuides"]["responses"]["200"]["content"]["application/json"];
 export type Finding = Report["findings"][number];
+export type Statement = Finding["left_value"];
 export type Absent = Report["left_only"][number];
 export type Evidence = Finding["left_evidence"][number];
 export type Category = Finding["category"];

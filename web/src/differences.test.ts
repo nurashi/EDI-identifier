@@ -19,7 +19,11 @@ function field(finding: Partial<Finding>): Field {
 }
 
 test("usage keeps the label of each guide and cites the page that states it", () => {
-  const usage = field({ category: "usage", left: 'required ("Must use")', right: 'conditional ("X")' });
+  const usage = field({
+    category: "usage",
+    left_value: { level: "required", label: "Must use" },
+    right_value: { level: "conditional", label: "X" },
+  });
   expect(differencesOf(usage)).toEqual([
     {
       property: "Usage",
@@ -33,8 +37,8 @@ test("usage keeps the label of each guide and cites the page that states it", ()
 test("repetition shows only the limit that differs", () => {
   const repetition = field({
     category: "repetition",
-    left: "max use 1; loop repeat 1",
-    right: "max use 1; loop repeat 10",
+    left_value: { max_use: 1, loop_repeat: 1 },
+    right_value: { max_use: 1, loop_repeat: 10 },
   });
   expect(differencesOf(repetition).map(({ property, left, right }) => [property, left.text, right.text])).toEqual([
     ["Loop repeat", "1", "10"],
