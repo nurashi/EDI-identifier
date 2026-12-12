@@ -1,9 +1,15 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
-import type { RouteObject } from "react-router";
+import type { RouteObject, ShouldRevalidateFunctionArgs } from "react-router";
 import { Mark } from "./ui/mark";
 import { Comparison, ComparisonProblem, loadComparison } from "./workspace/comparison";
 import { WorkspaceHome } from "./workspace/home";
 import { loadLibrary, Workspace } from "./workspace/workspace";
+
+const pairOf = (url: URL) => [url.pathname, url.searchParams.get("left"), url.searchParams.get("right")].join(" ");
+
+function reloadForNewPair({ currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  return currentUrl.href !== nextUrl.href && pairOf(currentUrl) === pairOf(nextUrl) ? false : defaultShouldRevalidate;
+}
 
 function reasonOf(error: unknown): string {
   if (isRouteErrorResponse(error)) return error.statusText || `status ${error.status}`;
@@ -45,11 +51,18 @@ export const routes: RouteObject[] = [
     id: "workspace",
     Component: Workspace,
     loader: loadLibrary,
+    shouldRevalidate: reloadForNewPair,
     ErrorBoundary: Failure,
     HydrateFallback: () => null,
     children: [
       { path: "workspace", Component: WorkspaceHome },
-      { path: "compare", Component: Comparison, loader: loadComparison, ErrorBoundary: ComparisonFailure },
+      {
+        path: "compare",
+        Component: Comparison,
+        loader: loadComparison,
+        shouldRevalidate: reloadForNewPair,
+        ErrorBoundary: ComparisonFailure,
+      },
     ],
   },
   { path: "*", Component: Failure },

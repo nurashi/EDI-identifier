@@ -193,6 +193,15 @@ test("the search narrows the list and offers a way back when nothing matches", a
   expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
 });
 
+test("the search and the selection keep the loaded comparison", async () => {
+  const load = vi.fn(() => Response.json(report));
+  serve({ ...library, "GET /api/comparison": load });
+  open("/compare?left=kbx&right=domtar");
+  await userEvent.click(await screen.findByRole("button", { name: /AT707/ }));
+  await userEvent.type(screen.getByRole("searchbox", { name: "Search elements" }), "remarks");
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
 test("a segment with the same rules opens down to its rows", async () => {
   const usage: Finding = {
     ...codes,
