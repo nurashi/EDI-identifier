@@ -15,7 +15,7 @@ import() {
     -F "transaction_set=$(meta .guide.transaction_set)" \
     -F "version=$(meta .guide.version)" \
     -F "url=$(meta .guide.source.url)" |
-    jq -r .guide.id
+    jq -er .guide.id
 }
 
 expect() {
@@ -31,10 +31,10 @@ curl -fsS "$url/compare" | grep -q '<div id="root">'
 
 chr=$(import chr-214)
 kbx=$(import kbx-214)
-expect "the same PDF keeps its version" "$(import chr-214)" "$chr"
-expect "the stored PDF is unchanged" \
-  "$(curl -fsS "$url/api/guides/$kbx/pdf" | sha256sum | cut -d' ' -f1)" \
-  "$(jq -r .guide.source.sha256 "$corpus/kbx-214.json")"
+again=$(import chr-214)
+expect "the same PDF keeps its version" "$again" "$chr"
+stored=$(curl -fsS "$url/api/guides/$kbx/pdf" | sha256sum | cut -d' ' -f1)
+expect "the stored PDF is unchanged" "$stored" "$(jq -r .guide.source.sha256 "$corpus/kbx-214.json")"
 
 pair="left=$chr&right=$kbx"
 expect "status codes differ with the page of each guide" \
