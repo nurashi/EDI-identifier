@@ -132,6 +132,14 @@ type reading struct {
 	notes []Condition
 }
 
+func (c reading) unparsed() bool {
+	return slices.ContainsFunc(c.notes, func(n Condition) bool { return n.Kind == "syntax" })
+}
+
+func unparsedIn(id string) string {
+	return "unparsed syntax notes in " + id
+}
+
 func readConditions(r Requirement) reading {
 	var out reading
 	for _, c := range r.Conditions {
@@ -206,21 +214,30 @@ func ruleText(rules []syntaxRule) string {
 
 func diffSyntax(f Finding, lid, rid string, lc, rc reading) (Finding, bool) {
 	f.Category = "syntax"
-	l, r := lc.rules, rc.rules
-	f.Left, f.Right = ruleText(l), ruleText(r)
-	switch {
-	case len(l) == 0 && len(r) == 0:
+	if len(lc.rules) == 0 && len(rc.rules) == 0 {
 		return f, false
-	case len(l) == 0:
+	}
+	f.Left, f.Right = ruleText(lc.rules), ruleText(rc.rules)
+	onlyL, onlyR := notImplied(lc.rules, rc.rules), notImplied(rc.rules, lc.rules)
+	missingL, missingR := len(onlyR) > 0 && lc.unparsed(), len(onlyL) > 0 && rc.unparsed()
+	switch {
+	case len(onlyL) == 0 && len(onlyR) == 0:
+		f.Verdict = Same
+	case missingL || missingR:
+		parts := []string{onlyIn(lid, rid, strings.Join(onlyL, " | "), strings.Join(onlyR, " | "))}
+		if missingL {
+			parts = append(parts, unparsedIn(lid))
+		}
+		if missingR {
+			parts = append(parts, unparsedIn(rid))
+		}
+		f.Verdict, f.Detail = NeedsReview, strings.Join(parts, "; ")
+	case len(lc.rules) == 0:
 		f.Verdict, f.Detail = OneSide, notStatedIn(lid)
-	case len(r) == 0:
+	case len(rc.rules) == 0:
 		f.Verdict, f.Detail = OneSide, notStatedIn(rid)
 	default:
-		f.Detail = onlyIn(lid, rid, strings.Join(notImplied(l, r), " | "), strings.Join(notImplied(r, l), " | "))
-		f.Verdict = Different
-		if f.Detail == "" {
-			f.Verdict = Same
-		}
+		f.Verdict, f.Detail = Different, onlyIn(lid, rid, strings.Join(onlyL, " | "), strings.Join(onlyR, " | "))
 	}
 	return f, true
 }

@@ -191,17 +191,76 @@ func TestDiffSyntax(t *testing.T) {
 	}
 }
 
-func TestUnreadSyntaxNotesStayForReview(t *testing.T) {
-	l, r := readings("B10",
-		[]string{"E0105 - Only one of B1001 or B1005 may be present."},
-		[]string{"B1001 is required.", "B1002 is required when used in Transaction Set 214."},
-	)
-	syntax, _ := diffSyntax(Finding{}, "l", "r", l, r)
-	if syntax.Right != "B1001 is required" {
-		t.Fatalf("compared rules = %q", syntax.Right)
+func TestUnparsedSyntaxNotes(t *testing.T) {
+	syntax := func(texts ...string) []Condition {
+		out := make([]Condition, len(texts))
+		for i, text := range texts {
+			out[i] = Condition{Kind: "syntax", Text: text}
+		}
+		return out
 	}
-	prose, ok := diffConditions(Finding{}, "l", "r", l, r)
-	if !ok || prose.Verdict != OneSide || prose.Right != "[syntax] B1002 is required when used in Transaction Set 214." {
-		t.Fatalf("condition finding = %+v", prose)
+	for name, c := range map[string]struct {
+		segment                         string
+		left, right                     []Condition
+		syntaxVerdict, conditionVerdict Verdict
+		syntaxDetail, conditionDetail   string
+	}{
+		"rules missing from a guide with unparsed notes": {
+			segment: "B10",
+			left: syntax(
+				"E0105 - Only one of B1001 or B1005 may be present.",
+				"P0506 - If either B1005 or B1006 is present, then the other is required.",
+				"R0106 - At least one of B1001 or B1006 is required.",
+			),
+			right: syntax(
+				"B1001 is required.",
+				"B1002 is required when used in Transaction Set 214.",
+				"B1003 is required when used in Transaction Set 214.",
+			),
+			syntaxVerdict: NeedsReview,
+			syntaxDetail: "only in l: E0105 - Only one of B1001 or B1005 may be present | " +
+				"P0506 - If either B1005 or B1006 is present, then the other is required; " +
+				"only in r: B1001 is required; unparsed syntax notes in r",
+			conditionVerdict: NeedsReview,
+			conditionDetail:  "unparsed syntax notes in r",
+		},
+		"unparsed notes in the guide that states more": {
+			segment:          "B10",
+			left:             syntax("B1001 is required.", "B1002 is required when used in Transaction Set 214."),
+			right:            syntax("R0106 - At least one of B1001 or B1006 is required."),
+			syntaxVerdict:    Different,
+			syntaxDetail:     "only in l: B1001 is required",
+			conditionVerdict: NeedsReview,
+			conditionDetail:  "unparsed syntax notes in l",
+		},
+		"no parsed rule, only an unparsed note": {
+			segment:          "MS1",
+			left:             syntax("If MS101 and MS102 are present then MS103 is required if the country is not US."),
+			right:            syntax("C0301 - If MS103 is present, then MS101 is required."),
+			syntaxVerdict:    NeedsReview,
+			syntaxDetail:     "only in r: C0301 - If MS103 is present, then MS101 is required; unparsed syntax notes in l",
+			conditionVerdict: NeedsReview,
+			conditionDetail:  "unparsed syntax notes in l",
+		},
+		"semantic note is not a syntax rule": {
+			segment: "AT7",
+			left:    syntax("C0605 - If AT706 is present, then AT705 is required."),
+			right: append(syntax("If AT706 is present, then AT705 is required."),
+				Condition{Kind: "semantic", Text: "If AT701 is present, AT705 is the date the status occurred."}),
+			syntaxVerdict:    Same,
+			conditionVerdict: OneSide,
+			conditionDetail:  "not stated in l",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			l := readConditions(Requirement{Key: Key{Segment: c.segment}, Conditions: c.left})
+			r := readConditions(Requirement{Key: Key{Segment: c.segment}, Conditions: c.right})
+			if f, _ := diffSyntax(Finding{}, "l", "r", l, r); f.Verdict != c.syntaxVerdict || f.Detail != c.syntaxDetail {
+				t.Errorf("syntax: verdict = %s, detail = %q, want %s, %q", f.Verdict, f.Detail, c.syntaxVerdict, c.syntaxDetail)
+			}
+			if f, _ := diffConditions(Finding{}, "l", "r", l, r); f.Verdict != c.conditionVerdict || f.Detail != c.conditionDetail {
+				t.Errorf("condition: verdict = %s, detail = %q, want %s, %q", f.Verdict, f.Detail, c.conditionVerdict, c.conditionDetail)
+			}
+		})
 	}
 }

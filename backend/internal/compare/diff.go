@@ -310,6 +310,10 @@ func diffConditions(f Finding, lid, rid string, lc, rc reading) (Finding, bool) 
 	switch {
 	case len(l) == 0 && len(r) == 0:
 		return f, false
+	case len(l) == 0 && len(lc.rules) > 0 && rc.unparsed():
+		f.Verdict, f.Detail = NeedsReview, unparsedIn(rid)
+	case len(r) == 0 && len(rc.rules) > 0 && lc.unparsed():
+		f.Verdict, f.Detail = NeedsReview, unparsedIn(lid)
 	case len(l) == 0:
 		f.Verdict, f.Detail = OneSide, notStatedIn(lid)
 	case len(r) == 0:
