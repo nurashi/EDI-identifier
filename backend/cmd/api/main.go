@@ -20,6 +20,7 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	context.AfterFunc(ctx, stop)
 	if err := run(ctx); err != nil {
 		slog.Error("api stopped", "err", err)
 		os.Exit(1)
@@ -54,7 +55,7 @@ func run(ctx context.Context) error {
 		return err
 	case <-ctx.Done():
 	}
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), extract.Timeout+10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
 }

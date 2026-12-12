@@ -25,6 +25,7 @@ services:
 
   backend:
     build: ./backend
+    stop_grace_period: 2m
     environment:
       DATABASE_URL: postgres://edi:edi@postgres:5432/edi
       EXTRACTOR_URL: http://extractor:8000

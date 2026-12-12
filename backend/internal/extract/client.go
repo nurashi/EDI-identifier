@@ -15,6 +15,8 @@ import (
 
 var ErrUnavailable = errors.New("extraction service is not available")
 
+const Timeout = 90 * time.Second
+
 type Document struct {
 	Pages        []string              `json:"pages"`
 	Requirements []compare.Requirement `json:"requirements"`
@@ -34,7 +36,7 @@ type Client struct {
 func NewClient(baseURL string) *Client {
 	return &Client{
 		endpoint: strings.TrimRight(baseURL, "/") + "/extract",
-		http:     &http.Client{Timeout: 90 * time.Second},
+		http:     &http.Client{Timeout: Timeout},
 	}
 }
 
