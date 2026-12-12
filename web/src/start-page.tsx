@@ -2,9 +2,10 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useLoaderData, useNavigate, useRevalidator } from "react-router";
 import { comparisonPath, importGuide, listGuides } from "./api";
+import type { Side } from "./api";
 import { Example } from "./example";
 import { fieldName, GuideSlot, UPLOAD_FIELDS } from "./guide-slot";
-import type { Choice, Side } from "./guide-slot";
+import type { Choice } from "./guide-slot";
 
 const SIDES: Side[] = ["left", "right"];
 

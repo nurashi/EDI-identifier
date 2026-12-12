@@ -1,8 +1,7 @@
 import { useState } from "react";
 import type { DragEvent } from "react";
-import type { GuideVersion } from "./api";
+import type { GuideVersion, Side } from "./api";
 
-export type Side = "left" | "right";
 export type Choice = { id: string } | { file: File };
 
 export const UPLOAD_FIELDS = ["partner", "partner_role", "transaction_set", "version", "revision_date"] as const;

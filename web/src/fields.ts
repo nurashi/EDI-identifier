@@ -1,8 +1,8 @@
-import type { Absent, Evidence, Finding, Report } from "./api";
+import type { Absent, Evidence, Finding, Report, Side } from "./api";
 import { parseKey, segmentKey } from "./requirement-key";
 import type { RequirementKey } from "./requirement-key";
 
-export type Status = "differ" | "review" | "left" | "right" | "agree";
+export type Status = "differ" | "review" | Side | "agree";
 
 export type Field = {
   id: string;
@@ -55,7 +55,7 @@ function comparedField(findings: Finding[]): Field {
   };
 }
 
-function absentField({ key, evidence }: Absent, side: "left" | "right"): Field {
+function absentField({ key, evidence }: Absent, side: Side): Field {
   return {
     id: `${side} ${key}`,
     key: parseKey(key),

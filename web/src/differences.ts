@@ -1,4 +1,4 @@
-import type { Evidence, Finding, Statement } from "./api";
+import type { Evidence, Finding, Side, Statement } from "./api";
 import type { Field } from "./fields";
 import { parseKey } from "./requirement-key";
 
@@ -16,8 +16,6 @@ export type Difference = {
   left: Value;
   right: Value;
 };
-
-type Side = "left" | "right";
 
 type Support = NonNullable<Evidence["supports"]>[number];
 

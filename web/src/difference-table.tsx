@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
 import { pageURL } from "./api";
+import type { Side } from "./api";
 import type { Guide } from "./comparison-page";
 import { differencesOf, isEmpty } from "./differences";
 import type { Difference, Value } from "./differences";
@@ -203,7 +204,7 @@ const MISSING: Record<Difference["kind"], string> = {
   notes: "none",
 };
 
-type ValueCellProps = { side: "left" | "right"; guide: Guide; value: Value; kind: Difference["kind"] };
+type ValueCellProps = { side: Side; guide: Guide; value: Value; kind: Difference["kind"] };
 
 function ValueCell({ side, guide, value, kind }: ValueCellProps) {
   const { text, note, items = [], shared = [], page } = value;
