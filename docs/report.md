@@ -469,7 +469,7 @@ Table: Testing levels
 | Unit | Key normalisation, alignment rules, each divergence rule, both layout parsers, evaluation counts | Go and Python tests, CI jobs `backend` and `extractor` |
 | Data | Every corpus file validates against the schema; every excerpt is found on its page in the downloaded PDF with the recorded SHA-256 | CI jobs `schema` and `pilot` |
 | End to end | The three guides are extracted from their PDFs, validated, checked for evidence, evaluated against the reference and compared | CI job `pilot` on every change |
-| API and viewer | Endpoint integration tests; scripted viewer scenarios | Planned with FR10, FR12 |
+| API and viewer | Every endpoint against a real PostgreSQL; viewer logic with unit tests; the whole system started with Docker Compose and checked on two pilot guides | CI jobs `backend`, `web` and `pilot` |
 
 ### Metrics
 
