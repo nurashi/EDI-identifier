@@ -205,7 +205,8 @@ class EvaluateTest(unittest.TestCase):
                 self.assertEqual(text.getvalue(), report(e))
             data = json.loads(Path(out).read_text(encoding="utf-8"))
         self.assertEqual(set(data), {"guide", "reference", "extracted", "matched", "recall", "precision",
-                                     "fields", "missing", "extra", "mismatches", "free_conditions", "flagged"})
+                                     "fields", "missing", "extra", "mismatches", "pages", "page_mismatches",
+                                     "free_conditions", "flagged"})
         self.assertEqual(data["guide"], "g")
         self.assertEqual((data["reference"], data["extracted"], data["matched"]), (2, 3, 1))
         self.assertEqual(data["recall"], 0.5)
