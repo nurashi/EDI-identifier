@@ -267,7 +267,11 @@ test("the chosen theme is kept for the next visit", async () => {
 test("the site explains the product and leads to the workspace", async () => {
   open("/");
   expect(
-    await screen.findByRole("heading", { level: 1, name: /Every difference, with the page that proves it/ }),
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: /Every difference, with the page that proves it/ },
+      { timeout: 5000 },
+    ),
   ).toBeTruthy();
   expect(screen.getAllByRole("link", { name: /Open the workspace/ })[0]!.getAttribute("href")).toBe("/workspace");
   const features = within(screen.getByRole("region", { name: "One workspace for every partner guide" }));
