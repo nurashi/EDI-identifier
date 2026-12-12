@@ -56,7 +56,10 @@ jobs:
         run: |
           mkdir pdfs
           for f in $GUIDES; do
-            curl -fsSL --retry 3 -o "pdfs/$(jq -r .guide.id "$f").pdf" "$(jq -r .guide.source.url "$f")"
+            pdf="pdfs/$(jq -r .guide.id "$f").pdf"
+            url=$(jq -r .guide.source.url "$f")
+            curl -fsSL --retry 2 --connect-timeout 20 -o "$pdf" "$url" ||
+              curl -fsSL --retry 2 --connect-timeout 20 -o "$pdf" "https://web.archive.org/web/2026id_/$url"
           done
           sha256sum pdfs/*.pdf
       - run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends poppler-utils
