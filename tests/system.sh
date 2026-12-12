@@ -27,7 +27,9 @@ expect() {
 }
 
 curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null "$url/api/guides"
-curl -fsS "$url/compare" | grep -q '<div id="root">'
+script=$(curl -fsS "$url/compare" | grep -o '/assets/[^"]*\.js' | head -n 1)
+curl -fsS -o /dev/null "$url$script"
+echo "ok: the viewer and its script are served"
 
 chr=$(import chr-214)
 kbx=$(import kbx-214)
