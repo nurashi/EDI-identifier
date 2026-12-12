@@ -32,22 +32,23 @@ function elementName(evidence: Evidence[]): string {
   return names.reduce((longest, name) => (name.length > longest.length ? name : longest), "");
 }
 
-function statusOf(findings: Finding[], report: Report): Status {
-  const having = (verdict: Finding["verdict"]) => findings.find((f) => f.verdict === verdict);
+function statusOf(findings: Finding[]): Status {
+  const having = (verdict: Finding["verdict"]) => findings.some((f) => f.verdict === verdict);
   if (having("different")) return "differ";
   if (having("review")) return "review";
-  const oneSided = having("one_side");
-  if (!oneSided) return "agree";
-  return oneSided.detail?.includes(`not stated in ${report.left}`) ? "right" : "left";
+  const sides = new Set(findings.flatMap(({ stated_by }) => (stated_by ? [stated_by] : [])));
+  if (sides.size === 0) return "agree";
+  if (sides.size > 1 || sides.has("both")) return "differ";
+  return sides.has("left") ? "left" : "right";
 }
 
-function comparedField(findings: Finding[], report: Report): Field {
+function comparedField(findings: Finding[]): Field {
   const { left_key, right_key, left_evidence, right_evidence } = findings[0]!;
   return {
     id: `${left_key} ${right_key}`,
     key: parseKey(left_key),
     name: elementName([...left_evidence, ...right_evidence]),
-    status: statusOf(findings, report),
+    status: statusOf(findings),
     findings,
     left: left_evidence,
     right: right_evidence,
@@ -86,7 +87,7 @@ export function segmentsOf(report: Report): Segment[] {
   const compared = Map.groupBy(report.findings, (f) => `${f.left_key} ${f.right_key}`);
   for (const findings of compared.values()) {
     const { left_key, right_key } = findings[0]!;
-    add(comparedField(findings, report), segmentKey(left_key), segmentKey(right_key));
+    add(comparedField(findings), segmentKey(left_key), segmentKey(right_key));
   }
   for (const absent of report.left_only) add(absentField(absent, "left"), segmentKey(absent.key));
   for (const absent of report.right_only) add(absentField(absent, "right"), undefined, segmentKey(absent.key));
