@@ -16,6 +16,18 @@ The PDFs are not stored here. Each guide file records the source URL and the SHA
 - Every segment of the status loops 0200 and 0205 that a guide defines: `LX`, `AT7`, `MS1`, `MS2`, `L11` at 150, `K1`, `AT8`, with their elements.
 - Not in the pilot: the envelope (`ISA`, `GS`, `GE`, `IEA`), `ST` and `SE`, the party loop 0100, `MAN` and `MS3`.
 
+## Held-out guides
+
+Three further public 214/004010 guides, normalized by hand in the same scope. They are kept out of `guides/` and out of extractor development, so that the evaluation measures how the extractor handles guides it was not written against.
+
+| File | Partner | Revision | Pages | Requirements |
+|---|---|---|---|---|
+| `held-out/infor-nexus-214.json` | Infor Nexus | change log to 19.6, 2019-09-17 | 32 | 31 |
+| `held-out/fca-us-214.json` | FCA US | STARS 214, 2023-03-16 | 294 | 48 |
+| `held-out/aafes-214.json` | Army and Air Force Exchange Service | 214V4010, 2009-02-26 | 18 | 28 |
+
+`edi evidence -pdfs pdfs corpus/214-004010/held-out/*.json` checks them the same way as the pilot guides. The FCA US server does not send its intermediate certificate, so `curl` fails with `unable to get local issuer certificate`; download that file with `curl -k` and rely on the SHA-256 check.
+
 ## Reproduce
 
 From the repository root, with Go and `pdftotext` (poppler) installed:

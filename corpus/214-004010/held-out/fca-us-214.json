@@ -1,0 +1,1793 @@
+{
+  "guide": {
+    "id": "fca-us-214",
+    "partner": "FCA US",
+    "partner_role": "shipper",
+    "transaction_set": "214",
+    "version": "004010",
+    "modes": [
+      "truckload",
+      "ltl",
+      "intermodal",
+      "air",
+      "ocean",
+      "rail"
+    ],
+    "revision": "STARS 214, page footer dated 04/14/2023",
+    "revision_date": "2023-03-16",
+    "source": {
+      "url": "https://ps.nafta.extra.fcagroup.com/sites/itb-ebus/Shared%20Documents/214STARSShipmentStatus.pdf",
+      "sha256": "ab8386b192d46b119d35efc27c9282c5b6b18424b4b90ca4ef2a35a3d005b37f",
+      "retrieved": "2026-12-07",
+      "pages": 294
+    }
+  },
+  "requirements": [
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "Mandatory"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "At least one of B1001 or B1006 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "Only one of B1001 or B1005 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either B1005 or B1006 is present, then the other is required."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "6 020 B10",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 7,
+          "excerpt": "Segment: B10 Beginning Segment for Transportation Carrier Shipment Status Message Position: 020 Loop: Level: Usage: Mandatory Max Use: 1",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 7,
+          "excerpt": "1 At least one of B1001 or B1006 is required. / 2 Only one of B1001 or B1005 may be present. / 3 If either B1005 or B1006 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1001"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Unique reference number for each carrier move, assigned by the carrier, not to be repeated for a 24 month period of time. A carrier move is defined as: 1) The movement between a pick-up location and the delivery location for a simple move or; 2) The movement between the initial pick-up location and the concluding destination/delivery location for a GEO move (milk run)."
+        },
+        {
+          "kind": "semantic",
+          "text": "NOTE: The reference number may be the same as the PRO/invoice number as long as the PRO/invoice number meets the previous requirements. If the PRO/invoice number does not meet the previous requirements, the reference number can not be the same as the PRO/invoice number. There should be one and only one reference number for a geo move (milk run)."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 7,
+          "excerpt": "B1001 127 Reference Identification X AN 1/30",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 7,
+          "excerpt": "Unique reference number for each carrier move, assigned by the carrier, not to be repeated for a 24 month period of time. / There should be one and only one reference number for a geo move (milk run).",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1002"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1002 145 Shipment Identification Number O AN 1/30 Not",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1003"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "M"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1003 140 Standard Carrier Alpha Code M ID 2/4 M",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1004"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1004 71 Inquiry Request Number O N0 1/3 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1005"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "RU"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1005 128 Reference Identification Qualifier X ID 2/3 / RU Route Number",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1006"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1006 127 Reference Identification X AN 1/30 AN 1/7",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "B10",
+        "position": "020",
+        "element": "B1007"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 8,
+          "excerpt": "B1007 1073 Yes/No Condition or Response Code O ID 1/1 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 300,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "At least one of L1101 or L1103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either L1101 or L1102 is present, then the other is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "FCA US will allow the cancellation of erroneous transactions (other than the Border Crossing (X6)). When cancelling an erroneous transaction, the following elements are mandatory: Carrier SCAC Reference Number Pick-up Location Delivery Location Shipment Status Power SCAC"
+        },
+        {
+          "kind": "context",
+          "text": "For the cancellation of the Border Crossing Transaction for NCAP/FAST, the following elements are mandatory: Carrier SCAC Reference Number Trip Number"
+        },
+        {
+          "kind": "context",
+          "text": "Use any combination of the following to fully describe the shipment. The following are mandatory: 1) Bill of Lading Number (Departure, ETA change, and Arrival at Delivery Location; format AN 01/16); 2) Equipment Number/Power Unit (Arrival at pick-up, Departure, ETA change, and Arrival at Delivery Location transactions only; format AN 01/30); 3) Carrier PRO/Invoice (Departure and Arrival at Delivery Location transactions only; format AN 01/16). The PRO/invoice number may be the same as the reference number but does not have to be the same as the reference number. If the PRO/invoice number does not satisfy the requirements of the reference number, the PRO/invoice number will not be the same as the reference number.; The following are optional: 1) Transaction Category or Type (use only to cancel an erroneous transmission; format AN 06/06); 2) Excess Transportation (AETC Number if applicable; format AN 08/08)."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "8 030 L11",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "Segment: L11 Business Instructions and Reference Number Position: 030 Loop: Level: Usage: Optional Max Use: 300",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "1 At least one of L1101 or L1103 is required. / 2 If either L1101 or L1102 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 9,
+          "excerpt": "FCA US will allow the cancellation of erroneous transactions (other than the / For the cancellation of the Border Crossing Transaction for NCAP/FAST, the / Use any combination of the following to fully describe the shipment. / 2) Excess Transportation (AETC Number if applicable; format AN 08/08).",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "If L1102 = '8X', the transaction type. This is used for cancelling a previously sent erroneous transaction. Use 'CANCEL'."
+        },
+        {
+          "kind": "semantic",
+          "text": "If L1102 = 'EQ', the Power unit (i.e. tractor number)."
+        },
+        {
+          "kind": "semantic",
+          "text": "If L1102 = '09', the Customs Barcode Number (Trip Number). For NCAP/FAST only."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "L1101 127 Reference Identification X AN 1/30",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "If L1102 = '8X', the transaction type. This is used for cancelling a previously sent erroneous transaction. Use 'CANCEL'. / If L1102 = 'EQ', the Power unit (i.e. tractor number). / If L1102 = '09', the Customs Barcode Number (Trip Number). For NCAP/FAST only.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "09",
+          "8X",
+          "BM",
+          "CN",
+          "EQ",
+          "ET",
+          "HD"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "context",
+          "text": "BM Bill of Lading Number Mandatory for departures."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "L1102 128 Reference Identification Qualifier X ID 2/3",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 10,
+          "excerpt": "09 Customs Bar Code Number 8X Transaction Category or Type BM Bill of Lading Number Mandatory for departures. CN Carrier's Reference Number (PRO/Invoice) EQ Equipment Number / ET Excess Transportation HD Department of Transportation Hazardous Number",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "030",
+        "element": "L1103"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 10,
+          "excerpt": "L1103 352 Description X AN 1/80 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 1,
+      "loop_repeat": 999999,
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "LOOP ID - 0200 999999 16 130 LX Assigned Number O 1",
+          "supports": [
+            "key",
+            "loop_repeat"
+          ]
+        },
+        {
+          "page": 17,
+          "excerpt": "Segment: LX Assigned Number Position: 130 Loop: 0200 Optional Level: Usage: Optional Max Use: 1",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "LX",
+        "position": "130",
+        "loop": [
+          "0200"
+        ],
+        "element": "LX01"
+      },
+      "usage": {
+        "base": "M",
+        "declared": "required",
+        "declared_label": "M"
+      },
+      "evidence": [
+        {
+          "page": 17,
+          "excerpt": "LX01 554 Assigned Number M N0 1/6 M",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 1,
+      "loop_repeat": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "Only one of AT701 or AT703 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT701 or AT702 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT703 or AT704 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If AT706 is present, then AT705 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If AT707 is present, then AT706 is required."
+        },
+        {
+          "kind": "semantic",
+          "text": "Mandatory for all transactions."
+        },
+        {
+          "kind": "context",
+          "text": "STARS requires the scheduled departure date, time and time zone of the routed carrier. If this is not a just in time (JIT) move, the actual departure information should be used. Inclusion of the scheduled departure date, time and time zone required for departure transactions only. Use three iterations of the AT7 loop: the first should contain the actual departure date, time and time zone qualified by AT701 and AT702; the second should contain the scheduled departure date, time and time zone qualified by AT703 and AT704; the third iteration of the AT7 loop should contain ETA information."
+        },
+        {
+          "kind": "context",
+          "text": "The No Material (AT702 Reason Code 'AM') message is required only when the carrier physically goes to a pick-up location and finds there is no material. This message is not sent when the carrier is called ahead of time and told that a shipment has been cancelled."
+        },
+        {
+          "kind": "context",
+          "text": "The No Service message (AT702 Reason Code 'AY') is required when the carrier is the routed carrier and can not make the move and has not brokered out the load."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "LOOP ID - 0205 10 17 140 AT7 Shipment Status Details O 1",
+          "supports": [
+            "key",
+            "loop_repeat"
+          ]
+        },
+        {
+          "page": 18,
+          "excerpt": "Segment: AT7 Shipment Status Details Position: 140 Loop: 0205 Optional Level: Usage: Optional Max Use: 1",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 18,
+          "excerpt": "1 Only one of AT701 or AT703 may be present. / 2 If either AT701 or AT702 is present, then the other is required. / 3 If either AT703 or AT704 is present, then the other is required. / 4 If AT706 is present, then AT705 is required. / 5 If AT707 is present, then AT706 is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 18,
+          "excerpt": "Mandatory for all transactions. STARS requires the scheduled departure date, time and time zone of the routed carrier. / The No Material (AT702 Reason Code 'AM') message is required only when the carrier physically goes to a pick-up location and finds there is no material. / The No Service message (AT702 Reason Code 'AY') is required when the carrier is the routed carrier and can not make the move and has not brokered out the load.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The usage field says Optional, while the segment note says Mandatory for all transactions."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT701"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "AF",
+          "AG",
+          "AP",
+          "X1",
+          "X3",
+          "X6"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Use for No Service (AT702 = 'AY') and No Material (AT702 = 'AM') transactions."
+        },
+        {
+          "kind": "semantic",
+          "text": "Use for NCAP/FAST only to indicate that the 'truck' is on the way to the border: ETA to border."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "AT701 1650 Shipment Status Code X ID 2/2",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "AF Carrier Departed Pick-up Location with Shipment AG Estimated Delivery AP Delivery Not Completed Use for No Service (AT702 = 'AY') and No Material (AT702 = 'AM') transactions. X1 Arrived at Delivery Location X3 Arrived at Pick-up Location X6 En Route to Delivery Location Use for NCAP/FAST only",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT702"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "all_standard"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Use one of the following codes or another in the X12 code list. Default to 'NS' - Normal Status. Mandatory for all transactions."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 19,
+          "excerpt": "1651 Shipment Status or Appointment Reason Code X ID 2/2",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 19,
+          "excerpt": "Use one of the following codes or another in the X12 code list. Default to 'NS' - Normal Status. Mandatory for all transactions.",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The base designator is X, while the element note says Mandatory for all transactions."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT703"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "AA"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Use for scheduled departure date only."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 21,
+          "excerpt": "AT703 1652 Shipment Appointment Status Code X ID 2/2",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 22,
+          "excerpt": "Use for scheduled departure date only. AA Pick-up Appointment Date and/or Time",
+          "supports": [
+            "codes",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT704"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "NS"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "excerpt": "AT704 1651 Shipment Status or Appointment Reason Code X ID 2/2",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 22,
+          "excerpt": "Use: NS Normal Status",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT705"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'AF', the (carrier) departure date from the supplier premises/pick up location;"
+        },
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'AG', the estimated time of arrival (ETA);"
+        },
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'X1', the arrival date of the carrier at the destination;"
+        },
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'X3', the arrival date of the carrier at the supplier premises/pick up location;"
+        },
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'AP', the original scheduled departure date of the shipment - used for No Service, No Material messages."
+        },
+        {
+          "kind": "semantic",
+          "text": "If AT701 = 'X6', for NCAP/FAST border crossing processing only, the estimated time of arrival at the border."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 22,
+          "excerpt": "AT705 373 Date X DT 8/8",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 22,
+          "excerpt": "If AT701 = 'AF', the (carrier) departure date from the supplier premises/pick up location; / If AT701 = 'AG', the estimated time of arrival (ETA); / If AT701 = 'X1', the arrival date of the carrier at the destination; / If AT701 = 'X3', the arrival date of the carrier at the supplier premises/pick up location; / If AT701 = 'AP', the original scheduled departure date of the shipment - used for No Service, No Material messages. / If AT701 = 'X6', for NCAP/FAST border crossing processing only, the estimated time of arrival at the border.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT706"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "excerpt": "AT706 337 Time X TM 4/8 TM 4/4",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT7",
+        "position": "140",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "AT707"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "CD",
+          "CT",
+          "ED",
+          "ET",
+          "MD",
+          "MT",
+          "PD",
+          "PT"
+        ]
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Time zone should match where the event occurred."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 22,
+          "excerpt": "AT707 623 Time Code O ID 2/2 / Time zone should match where the event occurred.",
+          "supports": [
+            "usage",
+            "conditions"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "01 Equivalent to ISO P01 / 20 Equivalent to ISO M05",
+          "supports": [
+            "codes"
+          ]
+        },
+        {
+          "page": 24,
+          "excerpt": "21 Equivalent to ISO M04 22 Equivalent to ISO M03 23 Equivalent to ISO M02 24 Equivalent to ISO M01 CD Central Daylight Time CT Central Time ED Eastern Daylight Time ET Eastern Time MD Mountain Daylight Time MT Mountain Time PD Pacific Daylight Time PT Pacific Time",
+          "supports": [
+            "codes"
+          ]
+        },
+        {
+          "page": 23,
+          "excerpt": "GM = Greenwich Mean Time (GMT) (England)",
+          "supports": [
+            "codes"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The note on page 23 tells European locations to use GM, but GM is not in the code list on pages 23 and 24."
+      }
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If MS101 is present, then at least one of MS102 or MS103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "Only one of MS101 or MS104 may be present."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS102 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS103 is present, then MS101 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either MS104 or MS105 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS106 is present, then MS104 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS107 is present, then MS105 is required."
+        },
+        {
+          "kind": "context",
+          "text": "LATAM Only: Mandatory for ETA Changes: city, state and country. Optional for arrivals and departures: longitude and latitude."
+        },
+        {
+          "kind": "context",
+          "text": "For ETA changes city, state, and country are mandatory. For arrival at pick-up location, departure from pick-up location and arrival at delivery location longitude and latitude are desired but optional."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "24 143 MS1",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 25,
+          "excerpt": "Segment: MS1 Equipment, Shipment, or Real Property Location Position: 143 Loop: 0205 Optional Level: Usage: Optional Max Use: 1",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 25,
+          "excerpt": "1 If MS101 is present, then at least one of MS102 or MS103 is required. / 2 Only one of MS101 or MS104 may be present. / 3 If MS102 is present, then MS101 is required. / 4 If MS103 is present, then MS101 is required. / 5 If either MS104 or MS105 is present, then the other is required. / 6 If MS106 is present, then MS104 is required. / 7 If MS107 is present, then MS105 is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 25,
+          "excerpt": "LATAM Only: Mandatory for ETA Changes: city, state and country. Optional for arrivals and departures: longitude and latitude. / For ETA changes city, state, and country are mandatory.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS101 19 City Name X AN 2/30",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS102 156 State or Province Code X ID 2/2",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS103"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS103 26 Country Code X ID 2/3",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS104"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS104 1654 Longitude Code X ID 7/7",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS105"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS105 1655 Latitude Code X ID 7/7",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS106"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS106 1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: E=+",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS1",
+        "position": "143",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS107"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 26,
+          "excerpt": "MS107 1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: N=+",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 1,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If either MS201 or MS202 is present, then the other is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If MS204 is present, then MS202 is required."
+        },
+        {
+          "kind": "context",
+          "text": "Used to transmit Conveyance Number and SCAC. Required for all STARS transmissions except 'Arrival At Origin', 'No Service' and 'No Material' transmissions."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "26 146 MS2",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 27,
+          "excerpt": "Segment: MS2 Equipment or Container Owner and Type Position: 146 Loop: 0205 Optional Level: Usage: Optional Max Use: 1",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 27,
+          "excerpt": "1 If either MS201 or MS202 is present, then the other is required. / 2 If MS204 is present, then MS202 is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 27,
+          "excerpt": "Used to transmit Conveyance Number and SCAC. Required for all STARS / transmissions except 'Arrival At Origin', 'No Service' and 'No Material'",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The usage field says Optional, while the segment note requires MS2 for all STARS transmissions except Arrival At Origin, No Service and No Material."
+      }
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS201"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "unspecified"
+      },
+      "evidence": [
+        {
+          "page": 27,
+          "excerpt": "MS201 140 Standard Carrier Alpha Code X ID 2/4",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS202"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 27,
+          "excerpt": "MS202 207 Equipment Number X AN 1/10",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS203"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 27,
+          "excerpt": "MS203 40 Equipment Description Code O ID 2/2 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "MS2",
+        "position": "146",
+        "loop": [
+          "0200",
+          "0205"
+        ],
+        "element": "MS204"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 27,
+          "excerpt": "MS204 761 Equipment Number Check Digit O N0 1/1 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "150",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "At least one of L1101 or L1103 is required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either L1101 or L1102 is present, then the other is required."
+        },
+        {
+          "kind": "context",
+          "text": "The commodity code is requested on the departure from pick-up location."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "27 150 L11",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 28,
+          "excerpt": "Segment: L11 Business Instructions and Reference Number Position: 150 Loop: 0200 Optional Level: Usage: Optional Max Use: 10",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 28,
+          "excerpt": "1 At least one of L1101 or L1103 is required. / 2 If either L1101 or L1102 is present, then the other is required. / The commodity code is requested on the departure from pick-up location.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "150",
+        "loop": [
+          "0200"
+        ],
+        "element": "L1101"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "If L1102 = 'PRT', the type of commodity, if available; Valid values for the commodity indicator are: 1 = racks / containers / dunnage (empty) 2 = auto parts 3 = vehicles 4 = steel 5 = PAB (pay as built) / SPD (sequenced parts delivery) 6 = machines and equipment 7 = Industrial material (non-productive) 8 = Service and parts"
+        }
+      ],
+      "evidence": [
+        {
+          "page": 28,
+          "excerpt": "L1101 127 Reference Identification X AN 1/30",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 28,
+          "excerpt": "If L1102 = 'PRT', the type of commodity, if available; Valid values for the commodity indicator are: / 8 = Service and parts",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "150",
+        "loop": [
+          "0200"
+        ],
+        "element": "L1102"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "PRT"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 28,
+          "excerpt": "L1102 128 Reference Identification Qualifier X ID 2/3 / PRT Product Type",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "L11",
+        "position": "150",
+        "loop": [
+          "0200"
+        ],
+        "element": "L1103"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 28,
+          "excerpt": "L1103 352 Description X AN 1/80 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "K1",
+        "position": "170",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "max_use": 10,
+      "evidence": [
+        {
+          "page": 3,
+          "excerpt": "170 K1 Remarks O Not Used 10",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional",
+        "declared_label": "Optional"
+      },
+      "max_use": 10,
+      "conditions": [
+        {
+          "kind": "syntax",
+          "text": "If any of AT801 AT802 or AT803 is present, then all are required."
+        },
+        {
+          "kind": "syntax",
+          "text": "If either AT806 or AT807 is present, then the other is required."
+        },
+        {
+          "kind": "context",
+          "text": "Required for Departure, ETA Change, and Arrival at Delivery Location transmissions."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 4,
+          "excerpt": "29 200 AT8",
+          "supports": [
+            "key"
+          ]
+        },
+        {
+          "page": 30,
+          "excerpt": "Segment: AT8 Shipment Weight, Packaging and Quantity Data Position: 200 Loop: 0200 Optional Level: Usage: Optional Max Use: 10",
+          "supports": [
+            "usage",
+            "max_use"
+          ]
+        },
+        {
+          "page": 30,
+          "excerpt": "1 If any of AT801 AT802 or AT803 is present, then all are required. / 2 If either AT806 or AT807 is present, then the other is required.",
+          "supports": [
+            "conditions"
+          ]
+        },
+        {
+          "page": 30,
+          "excerpt": "Required for Departure, ETA Change, and Arrival at Delivery Location transmissions.",
+          "supports": [
+            "conditions"
+          ]
+        }
+      ],
+      "review": {
+        "reason": "The usage field says Optional, while the segment note requires AT8 for departure, ETA change and arrival at delivery location transmissions."
+      }
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT801"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "G"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT801 187 Weight Qualifier X ID 1/2 / G Gross Weight",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT802"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "E",
+          "L"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT802 188 Weight Unit Code X ID 1/1 / E Metric Ton L Pounds",
+          "supports": [
+            "usage",
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT803"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT803 81 Weight X R 1/10",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT804"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "optional"
+      },
+      "conditions": [
+        {
+          "kind": "semantic",
+          "text": "Use for NCAP/FAST Border Crossing processing only: number of packing slips."
+        }
+      ],
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT804 80 Lading Quantity O N0 1/7 N0 1/3 / Use for NCAP/FAST Border Crossing processing only: number of packing slips.",
+          "supports": [
+            "usage",
+            "conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT805"
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT805 80 Lading Quantity O N0 1/7 Not Used",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT806"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "codes": {
+        "mode": "enumerated",
+        "values": [
+          "L"
+        ]
+      },
+      "evidence": [
+        {
+          "page": 30,
+          "excerpt": "AT806 184 Volume Unit Qualifier X ID 1/1",
+          "supports": [
+            "usage"
+          ]
+        },
+        {
+          "page": 31,
+          "excerpt": "L Load",
+          "supports": [
+            "codes"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "AT8",
+        "position": "200",
+        "loop": [
+          "0200"
+        ],
+        "element": "AT807"
+      },
+      "usage": {
+        "base": "X",
+        "declared": "conditional"
+      },
+      "evidence": [
+        {
+          "page": 31,
+          "excerpt": "AT807 183 Volume X R 1/8 R 3/8",
+          "supports": [
+            "usage"
+          ]
+        }
+      ]
+    }
+  ]
+}
