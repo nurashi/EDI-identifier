@@ -497,7 +497,7 @@ Table: Evaluation metrics and targets
 
 ### Current results
 
-On the three development guides the extractor finds 118 of 118 reference requirements, and every structured field (usage, base designator, maximum use, loop repeat, code set, syntax rules) equals the reference. 75 conditions written as free text in the guides are not classified and are flagged for review. These are development results: the parser was written against these guides, so they do not yet measure generalisation; that is what the held-out guides are for.
+On the three development guides the extractor finds 118 of 118 reference requirements, and every structured field (usage, base designator, maximum use, loop repeat, code set, syntax rules) equals the reference. Every stated value also cites a page that the reference cites for it, 258 of 258. This page check was added later: it found code sets stored without their page and one page missing from the reference, both now corrected. 75 conditions written as free text in the guides are not classified and are flagged for review. These are development results: the parser was written against these guides, so they do not yet measure generalisation; that is what the held-out guides are for.
 
 ## 10. Project management and risks
 
