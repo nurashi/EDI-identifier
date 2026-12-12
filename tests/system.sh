@@ -6,7 +6,7 @@ pdfs=$2
 corpus=$(dirname "$0")/../corpus/214-004010/guides
 
 import() {
-  meta() { jq -r "$1" "$corpus/$guide.json"; }
+  meta() { jq -r "$1 // empty" "$corpus/$guide.json"; }
   guide=$1
   curl -fsS "$url/api/guides" \
     -F "file=@$pdfs/$guide.pdf" \
