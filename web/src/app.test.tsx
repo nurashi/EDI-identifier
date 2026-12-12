@@ -270,5 +270,10 @@ test("the site explains the product and leads to the workspace", async () => {
     await screen.findByRole("heading", { level: 1, name: /Every difference, with the page that proves it/ }),
   ).toBeTruthy();
   expect(screen.getAllByRole("link", { name: /Open the workspace/ })[0]!.getAttribute("href")).toBe("/workspace");
-  expect(screen.getByRole("heading", { name: "Seven segments of the comparison" })).toBeTruthy();
+  const features = within(screen.getByRole("region", { name: "One workspace for every partner guide" }));
+  expect(features.getAllByRole("article")).toHaveLength(6);
+  expect(features.getByRole("link", { name: /Jump to L11 VT/ }).getAttribute("href")).toBe(
+    "/compare?left=c-h-robinson-214-004010-v2&right=c-h-robinson-214-004010-v1&el=left+0200%3AL11%40150%5BVT%5D",
+  );
+  expect(features.getByRole("link", { name: /How pages are checked/ }).getAttribute("href")).toBe("#evidence");
 });

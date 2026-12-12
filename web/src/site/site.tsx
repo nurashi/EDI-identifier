@@ -3,43 +3,10 @@ import { Link } from "react-router";
 import { Mark } from "../ui/mark";
 import { HeroStage } from "./hero-stage";
 import { Message } from "./message";
-import { Preview } from "./preview";
+import { Features } from "./features";
 import "./site.css";
 
 const REPOSITORY = "https://github.com/nurashi/EDI-identifier";
-
-const READ_EXAMPLE = `{
-  "key": {
-    "segment": "AT7",
-    "element": "AT701",
-    "position": "140",
-    "loop": ["0200", "0205"]
-  },
-  "usage": { "declared": "conditional" },
-  "codes": {
-    "mode": "all_standard",
-    "standard_total": 42
-  },
-  "evidence": [{
-    "page": 21,
-    "excerpt": "All valid standard codes are used. (Total Codes: 42)"
-  }]
-}`;
-
-const KEY_PARTS = [
-  { part: "0200/0205", name: "loops" },
-  { part: "AT7", name: "segment" },
-  { part: "140", name: "position" },
-  { part: "AT701", name: "element" },
-];
-
-const CATEGORIES = [
-  { name: "Usage", example: "B1002 optional for C.H. Robinson, required by KBX" },
-  { name: "Codes", example: "AT701: all 42 standard codes against a list of 16" },
-  { name: "Repetition", example: "loop 0205 repeats once or ten times" },
-  { name: "Syntax rules", example: "If AT707 is present, AT706 is required" },
-  { name: "Notes", example: "free text a person should read, flagged for review" },
-];
 
 const RESULTS = [
   { measure: "Requirements found", value: "118 of 118", how: "Against the three guides normalized by hand" },
@@ -65,9 +32,9 @@ export function Site() {
           <span>EDI-identifier</span>
         </Link>
         <nav aria-label="Sections">
+          <a href="#features">Features</a>
           <a href="#problem">Problem</a>
-          <a href="#workspace">Workspace</a>
-          <a href="#how">How it works</a>
+          <a href="#evidence">Evidence</a>
           <a href="#results">Results</a>
         </nav>
         <Link to="/workspace" className="site-button">
@@ -91,13 +58,15 @@ export function Site() {
                 Open the workspace
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <a href="#how" className="site-button quiet">
-                See how it works
+              <a href="#features" className="site-button quiet">
+                See the features
               </a>
             </div>
           </div>
           <HeroStage />
         </section>
+
+        <Features />
 
         <section id="problem" className="band rules" aria-labelledby="problem-title">
           <div className="band-copy">
@@ -112,71 +81,7 @@ export function Site() {
           <Message />
         </section>
 
-        <section id="workspace" className="band showcase" aria-labelledby="workspace-title">
-          <div className="band-copy wide">
-            <h2 id="workspace-title">Every difference in one place</h2>
-            <p>
-              The workspace lines up two guides segment by segment and lists only what differs. Choose an element to see
-              what each partner states, the codes only one of them accepts, and the lines of the PDF it comes from. This
-              is the real interface working on real data.
-            </p>
-          </div>
-          <Preview />
-          <p className="caption">
-            C.H. Robinson 2022 and KBX 2023, two public truckload 214 guides from the pilot corpus. Choose any row.
-          </p>
-        </section>
-
-        <section id="how" className="band how" aria-labelledby="how-title">
-          <div className="band-copy">
-            <h2 id="how-title">Read, align, compare</h2>
-            <p>Three steps, each one checkable, none of them a guess.</p>
-          </div>
-          <ol className="steps">
-            <li className="step">
-              <h3>Read the PDF</h3>
-              <p>
-                The extraction service turns each guide into one model of segments, elements, usage, codes, repetition
-                and conditions. Every value keeps the page and the line it was read from, and anything it cannot
-                classify is flagged for a person.
-              </p>
-              <pre className="artifact">
-                <code>{READ_EXAMPLE}</code>
-              </pre>
-            </li>
-            <li className="step">
-              <h3>Align the rules</h3>
-              <p>
-                Requirements of the two guides are paired by structural key: segment, position, loop, element and
-                qualifier. A segment that only one guide defines is reported as such, not forced into a match.
-              </p>
-              <div className="artifact key" aria-label="The key 0200/0205:AT7@140/AT701">
-                {KEY_PARTS.map(({ part, name }) => (
-                  <span key={name} className="key-part">
-                    <code>{part}</code>
-                    <span>{name}</span>
-                  </span>
-                ))}
-              </div>
-            </li>
-            <li className="step">
-              <h3>Compare in five ways</h3>
-              <p>
-                Each aligned pair is compared in five categories, and every finding carries the page of both guides.
-              </p>
-              <dl className="artifact categories">
-                {CATEGORIES.map(({ name, example }) => (
-                  <div key={name}>
-                    <dt>{name}</dt>
-                    <dd>{example}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          </ol>
-        </section>
-
-        <section className="band evidence" aria-labelledby="evidence-title">
+        <section id="evidence" className="band evidence" aria-labelledby="evidence-title">
           <div className="band-copy">
             <h2 id="evidence-title">Nothing without a page</h2>
             <p>

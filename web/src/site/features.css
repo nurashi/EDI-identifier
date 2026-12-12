@@ -1,0 +1,328 @@
+.features {
+  width: var(--page);
+  margin: clamp(104px, 14vh, 168px) auto 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 24px;
+  background: #0b0c0e;
+  scroll-margin-top: 88px;
+}
+
+.features-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px 40px;
+  padding: 36px 36px 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.features-head h2 {
+  font: 700 clamp(28px, 3vw, 40px) / 1.08 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.features-head p {
+  max-width: 64ch;
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.features-head .feature-action {
+  flex: none;
+  margin: 0 0 4px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 20px 26px;
+  background: #0b0c0e;
+}
+
+.feature[data-wide] {
+  grid-column: span 2;
+}
+
+.shot {
+  position: relative;
+  isolation: isolate;
+  height: 264px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 14px;
+  background: radial-gradient(120% 90% at 28% 0%, rgb(255 255 255 / 0.05), transparent 60%), #090a0c;
+}
+
+.shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(125% 105% at 52% 46%, transparent 52%, rgb(5 6 7 / 0.82) 100%);
+}
+
+.shot-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+}
+
+.shot-object {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  pointer-events: none;
+  transform: var(--pose);
+  transform-origin: 50% 50%;
+  transition:
+    scale 700ms var(--ease),
+    translate 700ms var(--ease);
+}
+
+.shot-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(2.2px);
+  backdrop-filter: blur(2.2px);
+  -webkit-mask-image: linear-gradient(152deg, #000 0%, transparent 30%, transparent 64%, #000 100%);
+  mask-image: linear-gradient(152deg, #000 0%, transparent 30%, transparent 64%, #000 100%);
+}
+
+.shot .findings-columns,
+.shot .segment-head {
+  position: static;
+}
+
+.shot .findings {
+  --columns-height: 34px;
+}
+
+.shot .findings-columns {
+  display: grid;
+}
+
+.shot .row {
+  grid-template-columns: var(--grid);
+  padding-bottom: 0;
+}
+
+.shot .row-element {
+  grid-row: span var(--lines);
+}
+
+.shot .line {
+  display: contents;
+}
+
+.shot .property {
+  grid-column: auto;
+  padding: 9px 12px;
+}
+
+.shot .segment-place {
+  margin-left: auto;
+}
+
+.shot .sidebar {
+  position: static;
+  width: auto;
+  border-right: 0;
+  transform: none;
+  transition: none;
+}
+
+.shot .crumb-detail {
+  display: inline;
+}
+
+.shot .crumbs .swap {
+  display: inline-grid;
+}
+
+.shot .guide-chip {
+  padding: 0 10px;
+}
+
+.shot .comparison {
+  max-width: none;
+  padding: 0;
+}
+
+.shot .inspector {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  animation: none;
+}
+
+.shot .workspace {
+  display: block;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.shot .view {
+  height: auto;
+}
+
+.shot .spine {
+  margin: 0;
+}
+
+.shot .spine-segment[aria-current] {
+  border-color: rgb(120 170 255 / 0.85);
+  background: rgb(91 151 255 / 0.12);
+  color: #f4f7ff;
+  box-shadow:
+    0 0 0 1px rgb(91 151 255 / 0.35),
+    0 0 16px 2px rgb(91 151 255 / 0.45),
+    0 0 44px 8px rgb(91 151 255 / 0.18);
+}
+
+.shot .row[data-selected] {
+  background: linear-gradient(90deg, rgb(91 151 255 / 0.15), rgb(91 151 255 / 0.05) 70%, transparent);
+}
+
+[data-shot="compare"] {
+  --w: 980px;
+  --pose: translate(-38%, -40%) rotateX(36deg) rotateZ(-17deg);
+}
+
+[data-shot="spine"] {
+  --w: 1180px;
+  --pose: translate(-60%, -40%) rotateX(40deg) rotateZ(-19deg);
+}
+
+[data-shot="evidence"] {
+  --w: 320px;
+  --pose: translate(-42%, -44%) rotateX(34deg) rotateZ(-16deg);
+}
+
+[data-shot="evidence"] .excerpt figcaption a {
+  color: var(--left-ink);
+}
+
+[data-shot="codes"] {
+  --w: 320px;
+  --pose: translate(-42%, -46%) rotateX(34deg) rotateZ(-16deg);
+}
+
+[data-shot="library"] {
+  --w: 250px;
+  --pose: translate(-50%, -52%) rotateX(36deg) rotateZ(-17deg) scale(1.3);
+}
+
+[data-shot="revisions"] {
+  --w: 860px;
+  --pose: translate(-38%, -42%) rotateX(36deg) rotateZ(-16deg);
+}
+
+.feature-text h3 {
+  margin-top: 22px;
+  font: 600 16px/1.3 var(--font-ui);
+  letter-spacing: -0.01em;
+}
+
+.feature-text p {
+  max-width: 52ch;
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.feature-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color var(--fast) var(--ease);
+}
+
+.feature-action svg {
+  transition: translate var(--medium) var(--ease);
+}
+
+.feature:hover .feature-action,
+.feature-action:hover,
+.feature-action:focus-visible {
+  color: var(--text);
+}
+
+.feature:hover .feature-action svg,
+.feature-action:hover svg {
+  translate: 3px 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feature:hover .shot-object {
+    scale: 1.045;
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-object,
+  .feature-action svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .features {
+    border-radius: 18px;
+  }
+
+  .features-head {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px 20px 24px;
+  }
+
+  .features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature[data-wide] {
+    grid-column: auto;
+  }
+
+  .feature {
+    padding: 16px 16px 22px;
+  }
+
+  .shot {
+    height: 240px;
+  }
+}
