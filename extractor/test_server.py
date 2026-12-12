@@ -50,6 +50,11 @@ class ServerTest(unittest.TestCase):
             status, body = self.request("POST", "/extract", b"not a pdf")
         self.assertEqual((status, body), (422, {"error": "file is not a readable PDF"}))
 
+    def test_unexpected_error_is_answered(self):
+        with patch("extractor.layouts.pdf_pages", side_effect=UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")):
+            status, body = self.request("POST", "/extract", b"%PDF")
+        self.assertEqual((status, body), (500, {"error": "extraction failed"}))
+
     def test_large_pdf_is_rejected(self):
         with patch("extractor.server.MAX_PDF_BYTES", 3):
             status, _ = self.request("POST", "/extract", b"%PDF")

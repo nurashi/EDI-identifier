@@ -1,6 +1,7 @@
 import json
 import subprocess
 import tempfile
+import traceback
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -37,6 +38,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, "file is not a readable PDF")
         except UnknownLayout as error:
             return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, str(error))
+        except Exception:
+            self.log_error("extraction failed\n%s", traceback.format_exc())
+            return self.fail(HTTPStatus.INTERNAL_SERVER_ERROR, "extraction failed")
         self.reply(HTTPStatus.OK, document)
 
     def fail(self, status, message):
