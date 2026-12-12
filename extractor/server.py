@@ -37,6 +37,8 @@ class Handler(BaseHTTPRequestHandler):
         pdf = self.rfile.read(int(length))
         try:
             document = read_upload(pdf)
+        except subprocess.TimeoutExpired:
+            return self.fail(HTTPStatus.GATEWAY_TIMEOUT, "PDF took too long to read")
         except subprocess.SubprocessError:
             return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, "file is not a readable PDF")
         except UnknownLayout as error:
