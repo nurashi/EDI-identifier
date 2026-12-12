@@ -65,7 +65,9 @@ func limitValue(r Requirement) Value {
 func ruleValue(own, other []syntaxRule) Value {
 	v := Value{Unshared: notImplied(own, other)}
 	for _, r := range own {
-		v.Rules = append(v.Rules, r.text)
+		if !slices.Contains(v.Rules, r.text) {
+			v.Rules = append(v.Rules, r.text)
+		}
 	}
 	return v
 }

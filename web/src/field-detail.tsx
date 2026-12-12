@@ -1,10 +1,8 @@
 import { pageURL } from "./api";
-import type { Evidence, Finding, Statement } from "./api";
+import type { Evidence, Statement } from "./api";
 import type { Guide } from "./comparison-page";
-import { ownRules, statementOf } from "./differences";
+import { statementOf } from "./differences";
 import type { Field } from "./fields";
-
-type Side = "left" | "right";
 
 function Codes({ statement: { codes, unshared = [] } }: { statement: Statement }) {
   if (!codes) return null;
@@ -22,15 +20,16 @@ function Codes({ statement: { codes, unshared = [] } }: { statement: Statement }
   );
 }
 
-function Rules({ finding, side }: { finding: Finding; side: Side }) {
-  if (finding[side] === "not stated") return null;
-  const own = finding.verdict === "same" ? [] : ownRules(finding, side);
+type RulesProps = { title: string; statement: Statement };
+
+function Rules({ title, statement: { rules, unshared = [] } }: RulesProps) {
+  if (!rules) return null;
   return (
     <section>
-      <h4>{finding.category === "syntax" ? "Syntax" : "Conditions"}</h4>
-      {finding[side].split(" | ").map((rule) => (
-        <p key={rule} className={own.includes(rule) ? "unshared" : undefined}>
-          {rule.replace(/^\[\w+\] /, "")}
+      <h4>{title}</h4>
+      {rules.map((rule) => (
+        <p key={rule} className={unshared.includes(rule) ? "unshared" : undefined}>
+          {rule}
         </p>
       ))}
     </section>
@@ -68,7 +67,8 @@ export function FieldDetail({ field, left, right }: { field: Field; left: Guide;
           {field.findings.map((finding) => {
             if (finding.category === "codes") return <Codes key="codes" statement={statementOf(finding, side)} />;
             if (finding.category === "syntax" || finding.category === "condition") {
-              return <Rules key={finding.category} finding={finding} side={side} />;
+              const title = finding.category === "syntax" ? "Syntax" : "Conditions";
+              return <Rules key={finding.category} title={title} statement={statementOf(finding, side)} />;
             }
             return null;
           })}

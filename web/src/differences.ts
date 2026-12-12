@@ -86,9 +86,9 @@ export function ownRules({ detail, verdict, left, right }: Finding, side: Side):
   return rules.filter((rule) => unshared.includes(rule));
 }
 
-function notes(text: string): Value {
-  const count = text.split(" | ").length;
-  return { text: count === 1 ? "1 note" : `${count} notes`, note: "in free text" };
+function notes({ rules }: Statement): Value {
+  if (!rules) return {};
+  return { text: rules.length === 1 ? "1 note" : `${rules.length} notes`, note: "in free text" };
 }
 
 function describe(finding: Finding): Row[] {
@@ -118,7 +118,9 @@ function describe(finding: Finding): Row[] {
         },
       ];
     case "condition":
-      return [{ property: "Notes", kind: "notes", support: "conditions", ...both((side) => notes(finding[side])) }];
+      return [
+        { property: "Notes", kind: "notes", support: "conditions", left: notes(finding.left_value), right: notes(finding.right_value) },
+      ];
   }
 }
 
