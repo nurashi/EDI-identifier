@@ -89,7 +89,7 @@
       "evidence": [
         {
           "page": 9,
-          "excerpt": "AN 1/30 GTN Required B1001 127 Reference Identification X",
+          "excerpt": "B1001 127 Reference Identification X AN 1/30 GTN Required",
           "supports": [
             "usage"
           ]
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "page": 10,
-          "excerpt": "AN 1/30 GTN Required L1101 127 Reference Identification X",
+          "excerpt": "L1101 127 Reference Identification X AN 1/30 GTN Required",
           "supports": [
             "usage"
           ]
@@ -360,7 +360,7 @@
       "evidence": [
         {
           "page": 3,
-          "excerpt": "999999 / LOOP ID - 0200 130 LX Assigned Number O",
+          "excerpt": "LOOP ID - 0200 999999 130 LX Assigned Number O 1 GTN Required",
           "supports": [
             "usage",
             "loop_repeat"
@@ -374,10 +374,7 @@
             "max_use"
           ]
         }
-      ],
-      "review": {
-        "reason": "The segment table on page 3 prints the Repeat column apart from its rows in the layout text; 999999 for loop 0200 is read from the table as drawn."
-      }
+      ]
     },
     {
       "key": {
@@ -396,7 +393,7 @@
       "evidence": [
         {
           "page": 18,
-          "excerpt": "1/6 GTN Required LX01 554 Assigned Number M N0",
+          "excerpt": "LX01 554 Assigned Number M N0 1/6 GTN Required",
           "supports": [
             "usage"
           ]
@@ -444,7 +441,7 @@
       "evidence": [
         {
           "page": 3,
-          "excerpt": "LOOP ID - 0205 140 AT7 Shipment Status Details O",
+          "excerpt": "LOOP ID - 0205 10 140 AT7 Shipment Status Details O 1 GTN Required",
           "supports": [
             "usage",
             "loop_repeat"
@@ -452,7 +449,7 @@
         },
         {
           "page": 19,
-          "excerpt": "AT7 Shipment Status Details Max: 1 / Loop: 0205 Elements: 7 User Option (Usage): GTN Required",
+          "excerpt": "Shipment Status Details AT7 Max: 1 Heading - Optional Loop: 0205 Elements: 7 User Option (Usage): GTN Required",
           "supports": [
             "usage",
             "max_use"
@@ -465,10 +462,7 @@
             "conditions"
           ]
         }
-      ],
-      "review": {
-        "reason": "The segment table on page 3 prints the Repeat column apart from its rows in the layout text; 10 for loop 0205 is read from the table as drawn."
-      }
+      ]
     },
     {
       "key": {
@@ -496,7 +490,7 @@
       "evidence": [
         {
           "page": 19,
-          "excerpt": "2/2 GTN Optional AT701 1650 Shipment Status Code X ID",
+          "excerpt": "AT701 1650 Shipment Status Code X ID 2/2 GTN Optional",
           "supports": [
             "usage"
           ]
@@ -627,7 +621,7 @@
       "evidence": [
         {
           "page": 19,
-          "excerpt": "(Dest.) All valid standard codes can be used. Shipment Status or Appointment Reason Code X ID 2/2 GTN Optional",
+          "excerpt": "AT702 1651 Shipment Status or Appointment Reason Code X ID 2/2 GTN Optional",
           "supports": [
             "usage"
           ]
@@ -795,7 +789,7 @@
         },
         {
           "page": 21,
-          "excerpt": "Pos: 143 Max: 1 / User Option (Usage): GTN Required",
+          "excerpt": "Pos: 143 Heading - Optional Max: 1 / User Option (Usage): GTN Required",
           "supports": [
             "usage",
             "max_use"
@@ -943,7 +937,7 @@
         },
         {
           "page": 22,
-          "excerpt": "Pos: 170 Max: 10 / Loop: 0200 Elements: 2 User Option (Usage): GTN Optional",
+          "excerpt": "Pos: 170 Heading - Optional Max: 10 / Loop: 0200 Elements: 2 User Option (Usage): GTN Optional",
           "supports": [
             "usage",
             "max_use"
@@ -968,7 +962,7 @@
       "evidence": [
         {
           "page": 22,
-          "excerpt": "1/30 GTN Required K101 61 Free-Form Message M",
+          "excerpt": "K101 61 Free-Form Message M AN 1/30 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1017,7 +1011,7 @@
         },
         {
           "page": 23,
-          "excerpt": "Pos: 200 Max: 10 / User Option (Usage): GTN Optional",
+          "excerpt": "Pos: 200 Heading - Optional Max: 10 / User Option (Usage): GTN Optional",
           "supports": [
             "usage",
             "max_use"
@@ -1062,7 +1056,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "1/2 GTN Required AT801 187 Weight Qualifier X",
+          "excerpt": "AT801 187 Weight Qualifier X ID 1/2 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1096,7 +1090,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "AT802 188 Weight Unit Code X 1/1 GTN Required",
+          "excerpt": "AT802 188 Weight Unit Code X ID 1/1 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1127,7 +1121,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "AT803 81 Weight X 1/10 GTN Required",
+          "excerpt": "AT803 81 Weight X R 1/10 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1151,7 +1145,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "AT804 80 Lading Quantity O 1/7 GTN Required",
+          "excerpt": "AT804 80 Lading Quantity O N0 1/7 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1178,7 +1172,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "AT806 184 Volume Unit Qualifier X 1/1 GTN Required",
+          "excerpt": "AT806 184 Volume Unit Qualifier X ID 1/1 GTN Required",
           "supports": [
             "usage"
           ]
@@ -1209,7 +1203,7 @@
       "evidence": [
         {
           "page": 23,
-          "excerpt": "AT807 183 Volume X 1/8 GTN Required",
+          "excerpt": "AT807 183 Volume X R 1/8 GTN Required",
           "supports": [
             "usage"
           ]

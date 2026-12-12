@@ -50,7 +50,7 @@
       "evidence": [
         {
           "page": 4,
-          "excerpt": "B10 Segment: Beginning Segment for Transportation Carrier Shipment Status Message Position: 020 Loop: Level: Mandatory Usage: 1",
+          "excerpt": "Segment: B10 Beginning Segment for Transportation Carrier Shipment Status Message Position: 020 Loop: Level: Usage: Mandatory Max Use: 1",
           "supports": [
             "key",
             "usage",
@@ -80,7 +80,7 @@
       "evidence": [
         {
           "page": 4,
-          "excerpt": "X AN 1/30 R B1001 127 Reference Identification",
+          "excerpt": "R B1001 127 Reference Identification X AN 1/30",
           "supports": [
             "usage"
           ]
@@ -175,7 +175,7 @@
       "evidence": [
         {
           "page": 5,
-          "excerpt": "L11 Segment: Business Instructions and Reference Number Position: 030 Loop: Level: Optional Usage: 300",
+          "excerpt": "Segment: L11 Business Instructions and Reference Number Position: 030 Loop: Level: Usage: Optional Max Use: 300",
           "supports": [
             "key",
             "usage",
@@ -208,7 +208,7 @@
       "evidence": [
         {
           "page": 5,
-          "excerpt": "X AN 1/30 R L1101 127 Reference Identification",
+          "excerpt": "R L1101 127 Reference Identification X AN 1/30",
           "supports": [
             "usage"
           ]
@@ -275,7 +275,7 @@
       "evidence": [
         {
           "page": 11,
-          "excerpt": "LX Segment: Assigned Number Position: 130 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "excerpt": "Segment: LX Assigned Number Position: 130 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) Max Use: 1",
           "supports": [
             "key",
             "usage",
@@ -291,15 +291,12 @@
         },
         {
           "page": 1,
-          "excerpt": "999999 LOOP ID - 0200 / 11 130 LX Assigned Number O",
+          "excerpt": "LOOP ID - 0200 999999 11 130 LX Assigned Number O 1",
           "supports": [
             "loop_repeat"
           ]
         }
-      ],
-      "review": {
-        "reason": "The segment table on page 1 prints the Loop Repeat column apart from its rows in the layout text; 999999 for loop 0200 is read from the table as drawn."
-      }
+      ]
     },
     {
       "key": {
@@ -370,7 +367,7 @@
       "evidence": [
         {
           "page": 12,
-          "excerpt": "AT7 Segment: Shipment Status Details Position: 140 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "excerpt": "Segment: AT7 Shipment Status Details Position: 140 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) Max Use: 1",
           "supports": [
             "key",
             "usage",
@@ -386,7 +383,7 @@
         },
         {
           "page": 1,
-          "excerpt": "130 LX Assigned Number O 10 LOOP ID - 0205",
+          "excerpt": "LOOP ID - 0205 10 12 140 AT7 Shipment Status Details O 1",
           "supports": [
             "loop_repeat"
           ]
@@ -398,10 +395,7 @@
             "conditions"
           ]
         }
-      ],
-      "review": {
-        "reason": "The segment table on page 1 prints the Loop Repeat column apart from its rows in the layout text; 10 for loop 0205 is read from the table as drawn."
-      }
+      ]
     },
     {
       "key": {
@@ -473,7 +467,7 @@
       "evidence": [
         {
           "page": 12,
-          "excerpt": "X ID 2/2 R AT701 1650 Shipment Status Code",
+          "excerpt": "R AT701 1650 Shipment Status Code X ID 2/2",
           "supports": [
             "usage"
           ]
@@ -719,7 +713,7 @@
       "evidence": [
         {
           "page": 14,
-          "excerpt": "MS1 Segment: Equipment, Shipment, or Real Property Location Position: 143 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) 1",
+          "excerpt": "Segment: MS1 Equipment, Shipment, or Real Property Location Position: 143 Loop: 0205 Optional (Recommended) Level: Usage: Optional (Recommended) Max Use: 1",
           "supports": [
             "key",
             "usage",
@@ -766,7 +760,7 @@
       "evidence": [
         {
           "page": 14,
-          "excerpt": "X AN 2/30 R MS101 19 City Name Free-form text for city name If TMS, this element is required.",
+          "excerpt": "R MS101 19 City Name X AN 2/30 Free-form text for city name If TMS, this element is required.",
           "supports": [
             "usage",
             "conditions"
@@ -852,7 +846,7 @@
       "evidence": [
         {
           "page": 15,
-          "excerpt": "MS2 Segment: Equipment or Container Owner and Type Position: 146 Loop: 0205 Optional (Recommended) Level: Usage: Optional 1",
+          "excerpt": "Segment: MS2 Equipment or Container Owner and Type Position: 146 Loop: 0205 Optional (Recommended) Level: Usage: Optional Max Use: 1",
           "supports": [
             "key",
             "usage",
@@ -888,7 +882,7 @@
       "evidence": [
         {
           "page": 15,
-          "excerpt": "Standard Carrier Alpha Code X ID 2/4 MS201 140 Standard Carrier Alpha Code",
+          "excerpt": "MS201 140 Standard Carrier Alpha Code X ID 2/4 Standard Carrier Alpha Code",
           "supports": [
             "usage",
             "codes"
@@ -955,7 +949,7 @@
       "evidence": [
         {
           "page": 17,
-          "excerpt": "AT8 Segment: Shipment Weight, Packaging and Quantity Data Position: 200 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) 10",
+          "excerpt": "Segment: AT8 Shipment Weight, Packaging and Quantity Data Position: 200 Loop: 0200 Optional (Recommended) Level: Usage: Optional (Recommended) Max Use: 10",
           "supports": [
             "key",
             "usage",
@@ -1002,7 +996,7 @@
       "evidence": [
         {
           "page": 17,
-          "excerpt": "X ID 1/2 R AT801 187 Weight Qualifier / G Gross Weight N Actual Net Weight",
+          "excerpt": "R AT801 187 Weight Qualifier X ID 1/2 / G Gross Weight N Actual Net Weight",
           "supports": [
             "usage",
             "codes"

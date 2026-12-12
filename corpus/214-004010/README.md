@@ -26,7 +26,7 @@ Three further public 214/004010 guides, normalized by hand in the same scope. Th
 | `held-out/fca-us-214.json` | FCA US | STARS 214, 2023-03-16 | 294 | 47 |
 | `held-out/aafes-214.json` | Army and Air Force Exchange Service | 214V4010, 2009-02-26 | 18 | 26 |
 
-`edi evidence -pdfs pdfs corpus/214-004010/held-out/*.json` checks them the same way as the pilot guides.
+`edi evidence -pdfs pdfs corpus/214-004010/held-out/*.json` checks them the same way as the pilot guides. The FCA US server does not send its intermediate certificate, so `curl` fails with `unable to get local issuer certificate`; download that file with `curl -k` and rely on the SHA-256 check.
 
 ## Reproduce
 

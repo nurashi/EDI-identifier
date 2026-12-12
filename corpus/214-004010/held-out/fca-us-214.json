@@ -58,7 +58,7 @@
         },
         {
           "page": 7,
-          "excerpt": "Segment: B10 Beginning Segment for Transportation Carrier Shipment Status / Loop: 020 Level: Usage: Mandatory Max Use: 1",
+          "excerpt": "Segment: B10 Beginning Segment for Transportation Carrier Shipment Status Message Position: 020 Loop: Level: Usage: Mandatory Max Use: 1",
           "supports": [
             "usage",
             "max_use"
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "page": 7,
-          "excerpt": "127 Reference Identification X AN 1/30",
+          "excerpt": "B1001 127 Reference Identification X AN 1/30",
           "supports": [
             "usage"
           ]
@@ -148,16 +148,13 @@
       "evidence": [
         {
           "page": 8,
-          "excerpt": "B1004 71 Standard Carrier Alpha Code M ID 2/4 M",
+          "excerpt": "B1003 140 Standard Carrier Alpha Code M ID 2/4 M",
           "supports": [
             "usage",
             "codes"
           ]
         }
-      ],
-      "review": {
-        "reason": "The element IDs on page 8 are printed apart from their rows in the text layer; the rows are matched by data element number (140 Standard Carrier Alpha Code)."
-      }
+      ]
     },
     {
       "key": {
@@ -173,7 +170,7 @@
       "evidence": [
         {
           "page": 8,
-          "excerpt": "Inquiry Request Number O N0 1/3 Not",
+          "excerpt": "B1004 71 Inquiry Request Number O N0 1/3 Not Used",
           "supports": [
             "usage"
           ]
@@ -199,7 +196,7 @@
       "evidence": [
         {
           "page": 8,
-          "excerpt": "Reference Identification Qualifier X ID 2/3 / RU Route Number",
+          "excerpt": "B1005 128 Reference Identification Qualifier X ID 2/3 / RU Route Number",
           "supports": [
             "usage",
             "codes"
@@ -220,7 +217,7 @@
       "evidence": [
         {
           "page": 8,
-          "excerpt": "Reference Identification X AN 1/30 AN 1/7",
+          "excerpt": "B1006 127 Reference Identification X AN 1/30 AN 1/7",
           "supports": [
             "usage"
           ]
@@ -241,7 +238,7 @@
       "evidence": [
         {
           "page": 8,
-          "excerpt": "Yes/No Condition or Response Code O ID 1/1 Not",
+          "excerpt": "B1007 1073 Yes/No Condition or Response Code O ID 1/1 Not Used",
           "supports": [
             "usage"
           ]
@@ -270,7 +267,7 @@
         },
         {
           "kind": "semantic",
-          "text": "FCA US will allow the cancellation of erroneous transactions (other than the Comments: Border Crossing (X6)). When cancelling an erroneous transaction, the following Notes: elements are mandatory: Carrier SCAC Reference Number Pick-up Location Delivery Location Shipment Status Power SCAC"
+          "text": "FCA US will allow the cancellation of erroneous transactions (other than the Border Crossing (X6)). When cancelling an erroneous transaction, the following elements are mandatory: Carrier SCAC Reference Number Pick-up Location Delivery Location Shipment Status Power SCAC"
         },
         {
           "kind": "context",
@@ -291,7 +288,7 @@
         },
         {
           "page": 9,
-          "excerpt": "Segment: L11 Business Instructions and Reference Number Position: 030 Loop: Level: Optional Usage: 300",
+          "excerpt": "Segment: L11 Business Instructions and Reference Number Position: 030 Loop: Level: Usage: Optional Max Use: 300",
           "supports": [
             "usage",
             "max_use"
@@ -340,7 +337,7 @@
       "evidence": [
         {
           "page": 10,
-          "excerpt": "L1101 X AN 1/30 127 Reference Identification",
+          "excerpt": "L1101 127 Reference Identification X AN 1/30",
           "supports": [
             "usage"
           ]
@@ -414,7 +411,7 @@
       "evidence": [
         {
           "page": 10,
-          "excerpt": "352 Description X AN 1/80 Not Used",
+          "excerpt": "L1103 352 Description X AN 1/80 Not Used",
           "supports": [
             "usage"
           ]
@@ -439,7 +436,7 @@
       "evidence": [
         {
           "page": 3,
-          "excerpt": "999999 / 16 130 LX",
+          "excerpt": "LOOP ID - 0200 999999 16 130 LX Assigned Number O 1",
           "supports": [
             "key",
             "loop_repeat"
@@ -447,16 +444,13 @@
         },
         {
           "page": 17,
-          "excerpt": "Segment: LX Assigned Number Position: 130 Loop: 0200 Optional Level: Usage: Optional 1",
+          "excerpt": "Segment: LX Assigned Number Position: 130 Loop: 0200 Optional Level: Usage: Optional Max Use: 1",
           "supports": [
             "usage",
             "max_use"
           ]
         }
-      ],
-      "review": {
-        "reason": "The segment table on page 3 prints the Repeat column apart from its rows in the layout text; 999999 for loop 0200 is read from the table as drawn."
-      }
+      ]
     },
     {
       "key": {
@@ -475,7 +469,7 @@
       "evidence": [
         {
           "page": 17,
-          "excerpt": "LX01 Element Name M N0 1/6 M",
+          "excerpt": "LX01 554 Assigned Number M N0 1/6 M",
           "supports": [
             "usage"
           ]
@@ -539,9 +533,10 @@
       "evidence": [
         {
           "page": 3,
-          "excerpt": "17 140 AT7",
+          "excerpt": "LOOP ID - 0205 10 17 140 AT7 Shipment Status Details O 1",
           "supports": [
-            "key"
+            "key",
+            "loop_repeat"
           ]
         },
         {
@@ -568,7 +563,7 @@
         }
       ],
       "review": {
-        "reason": "The usage field says Optional, while the segment note says Mandatory for all transactions. The Repeat column of the segment table on page 3 is printed apart from its rows in the layout text; 10 for loop 0205 is read from the table as drawn."
+        "reason": "The usage field says Optional, while the segment note says Mandatory for all transactions."
       }
     },
     {
@@ -609,7 +604,7 @@
       "evidence": [
         {
           "page": 19,
-          "excerpt": "AT701 Element Name X ID 2/2 1650 Shipment Status Code",
+          "excerpt": "AT701 1650 Shipment Status Code X ID 2/2",
           "supports": [
             "usage"
           ]
@@ -742,7 +737,7 @@
         },
         {
           "page": 22,
-          "excerpt": "AT706 337 Use: NS Normal Status",
+          "excerpt": "Use: NS Normal Status",
           "supports": [
             "codes"
           ]
@@ -792,7 +787,7 @@
       "evidence": [
         {
           "page": 22,
-          "excerpt": "Date X DT 8/8",
+          "excerpt": "AT705 373 Date X DT 8/8",
           "supports": [
             "usage"
           ]
@@ -804,10 +799,7 @@
             "conditions"
           ]
         }
-      ],
-      "review": {
-        "reason": "The element IDs AT704 to AT706 on page 22 are printed apart from their rows in the text layer; the rows are matched by data element number (373 Date, 337 Time)."
-      }
+      ]
     },
     {
       "key": {
@@ -826,7 +818,7 @@
       "evidence": [
         {
           "page": 22,
-          "excerpt": "Time X TM 4/8 TM 4/4",
+          "excerpt": "AT706 337 Time X TM 4/8 TM 4/4",
           "supports": [
             "usage"
           ]
@@ -908,7 +900,7 @@
         },
         {
           "page": 24,
-          "excerpt": "21 Equivalent to ISO M02 22 Equivalent to ISO M01 23 Central Daylight Time 24 Central Time CD Eastern Daylight Time CT Eastern Time ED Mountain Daylight Time ET Mountain Time MD Pacific Daylight Time MT Pacific Time PD PT",
+          "excerpt": "21 Equivalent to ISO M04 22 Equivalent to ISO M03 23 Equivalent to ISO M02 24 Equivalent to ISO M01 CD Central Daylight Time CT Central Time ED Eastern Daylight Time ET Eastern Time MD Mountain Daylight Time MT Mountain Time PD Pacific Daylight Time PT Pacific Time",
           "supports": [
             "codes"
           ]
@@ -922,7 +914,7 @@
         }
       ],
       "review": {
-        "reason": "The note on page 23 tells European locations to use GM, but GM is not in the code list on pages 23 and 24. The code names on page 24 are printed one row apart from their codes in the text layer."
+        "reason": "The note on page 23 tells European locations to use GM, but GM is not in the code list on pages 23 and 24."
       }
     },
     {
@@ -1027,7 +1019,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "MS101 Name X AN 2/30 MS102 19 City Name",
+          "excerpt": "MS101 19 City Name X AN 2/30",
           "supports": [
             "usage"
           ]
@@ -1054,7 +1046,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "156 State or Province Code X ID 2/2",
+          "excerpt": "MS102 156 State or Province Code X ID 2/2",
           "supports": [
             "usage",
             "codes"
@@ -1082,7 +1074,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "26 Country Code X ID 2/3",
+          "excerpt": "MS103 26 Country Code X ID 2/3",
           "supports": [
             "usage",
             "codes"
@@ -1110,7 +1102,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "1654 Longitude Code X ID 7/7",
+          "excerpt": "MS104 1654 Longitude Code X ID 7/7",
           "supports": [
             "usage",
             "codes"
@@ -1138,7 +1130,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "1655 Latitude Code X ID 7/7",
+          "excerpt": "MS105 1655 Latitude Code X ID 7/7",
           "supports": [
             "usage",
             "codes"
@@ -1166,7 +1158,7 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: E=+",
+          "excerpt": "MS106 1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: E=+",
           "supports": [
             "usage",
             "codes"
@@ -1194,16 +1186,13 @@
       "evidence": [
         {
           "page": 26,
-          "excerpt": "1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: N=+",
+          "excerpt": "MS107 1280 Direction Identifier Code O ID 1/1 Code identifying geographic direction NAFTA Only: N=+",
           "supports": [
             "usage",
             "codes"
           ]
         }
-      ],
-      "review": {
-        "reason": "The element IDs MS101 to MS107 on page 26 are printed apart from their rows in the text layer; the rows are matched by data element number."
-      }
+      ]
     },
     {
       "key": {
@@ -1289,7 +1278,7 @@
       "evidence": [
         {
           "page": 27,
-          "excerpt": "MS201 Name X ID 2/4 140 Standard Carrier Alpha Code",
+          "excerpt": "MS201 140 Standard Carrier Alpha Code X ID 2/4",
           "supports": [
             "usage",
             "codes"
@@ -1314,7 +1303,7 @@
       "evidence": [
         {
           "page": 27,
-          "excerpt": "207 Equipment Number X AN 1/10",
+          "excerpt": "MS202 207 Equipment Number X AN 1/10",
           "supports": [
             "usage"
           ]
@@ -1339,7 +1328,7 @@
       "evidence": [
         {
           "page": 27,
-          "excerpt": "40 Equipment Description Code O ID 2/2 Not",
+          "excerpt": "MS203 40 Equipment Description Code O ID 2/2 Not Used",
           "supports": [
             "usage"
           ]
@@ -1364,7 +1353,7 @@
       "evidence": [
         {
           "page": 27,
-          "excerpt": "761 Equipment Number Check Digit O N0 1/1 Not Used",
+          "excerpt": "MS204 761 Equipment Number Check Digit O N0 1/1 Not Used",
           "supports": [
             "usage"
           ]
@@ -1446,7 +1435,7 @@
       "evidence": [
         {
           "page": 28,
-          "excerpt": "L1101 Element Name Attributes Attributes 127 Reference Identification X AN 1/30",
+          "excerpt": "L1101 127 Reference Identification X AN 1/30",
           "supports": [
             "usage"
           ]
@@ -1507,7 +1496,7 @@
       "evidence": [
         {
           "page": 28,
-          "excerpt": "X AN 1/80 Not PRT Product Type Used 352 Description",
+          "excerpt": "L1103 352 Description X AN 1/80 Not Used",
           "supports": [
             "usage"
           ]
@@ -1599,7 +1588,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "AT801 Element Name X ID 1/2 187 Weight Qualifier / G Gross Weight",
+          "excerpt": "AT801 187 Weight Qualifier X ID 1/2 / G Gross Weight",
           "supports": [
             "usage",
             "codes"
@@ -1630,7 +1619,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "188 Weight Unit Code X ID 1/1 / E Metric Ton L Pounds",
+          "excerpt": "AT802 188 Weight Unit Code X ID 1/1 / E Metric Ton L Pounds",
           "supports": [
             "usage",
             "codes"
@@ -1654,7 +1643,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "81 Weight X R 1/10",
+          "excerpt": "AT803 81 Weight X R 1/10",
           "supports": [
             "usage"
           ]
@@ -1683,7 +1672,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "80 Lading Quantity O N0 1/7 N0 1/3 / Use for NCAP/FAST Border Crossing processing only: number of packing slips.",
+          "excerpt": "AT804 80 Lading Quantity O N0 1/7 N0 1/3 / Use for NCAP/FAST Border Crossing processing only: number of packing slips.",
           "supports": [
             "usage",
             "conditions"
@@ -1708,7 +1697,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "80 Lading Quantity O N0 1/7 Not Used",
+          "excerpt": "AT805 80 Lading Quantity O N0 1/7 Not Used",
           "supports": [
             "usage"
           ]
@@ -1737,7 +1726,7 @@
       "evidence": [
         {
           "page": 30,
-          "excerpt": "184 Volume Unit Qualifier X ID 1/1",
+          "excerpt": "AT806 184 Volume Unit Qualifier X ID 1/1",
           "supports": [
             "usage"
           ]
@@ -1772,10 +1761,7 @@
             "usage"
           ]
         }
-      ],
-      "review": {
-        "reason": "The element IDs AT801 to AT806 on page 30 are printed apart from their rows in the text layer; the rows are matched by data element number."
-      }
+      ]
     }
   ]
 }
