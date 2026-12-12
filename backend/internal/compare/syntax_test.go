@@ -1,48 +1,101 @@
 package compare
 
-import "testing"
+import (
+	"slices"
+	"strings"
+	"testing"
+)
 
-func syntaxPair(left, right []string) Pair {
-	conditions := func(texts []string) []Condition {
-		var out []Condition
+func syntaxPair(segment string, left, right []string) Pair {
+	requirement := func(texts []string) Requirement {
+		r := Requirement{Key: Key{Segment: segment}}
 		for _, t := range texts {
-			out = append(out, Condition{Kind: "syntax", Text: t})
+			r.Conditions = append(r.Conditions, Condition{Kind: "syntax", Text: t})
 		}
-		return out
+		return r
 	}
-	return Pair{Left: Requirement{Conditions: conditions(left)}, Right: Requirement{Conditions: conditions(right)}}
+	return Pair{Left: requirement(left), Right: requirement(right)}
+}
+
+func TestReadRule(t *testing.T) {
+	for _, c := range []struct {
+		segment, text, want string
+	}{
+		{"L11", "L1101 is required.", "=> L1101"},
+		{"AT8", "AT801, AT802, AT803, AT804 are required.", "=> AT801; => AT802; => AT803; => AT804"},
+		{"L11", "R0103 - At least one of L1101 or L1103 is required.", "=> L1101 or L1103"},
+		{"B10", "E0105 - Only one of B1001 or B1005 may be present.", "B1001 and B1005 =>"},
+		{"AT7", "C0706 - If AT707 is present, then AT706 is required.", "AT707 => AT706"},
+		{"MS1", "L010203 - If MS101 is present, then at least one of MS102 or MS103 is required.", "MS101 => MS102 or MS103"},
+		{"AT8", "P010203 - If either AT801, AT802 or AT803 are present, then the others are required.",
+			"AT801 => AT802; AT802 => AT801; AT802 => AT803; AT803 => AT802; AT801 => AT803; AT803 => AT801"},
+		{"L11", "P0102: If either L1101 or L1102 are present then both are required", "L1101 => L1102; L1102 => L1101"},
+		{"MS1", "If MS101 is present, then MS102 or MS103 is required.", "MS101 => MS102 or MS103"},
+	} {
+		rule, ok := readRule(c.segment, c.text)
+		if !ok {
+			t.Errorf("%q is not read", c.text)
+			continue
+		}
+		want := strings.Split(c.want, "; ")
+		slices.Sort(want)
+		if got := implicationTexts(rule.implications); !slices.Equal(got, want) {
+			t.Errorf("%q = %q, want %q", c.text, got, want)
+		}
+	}
+}
+
+func implicationTexts(implications []implication) []string {
+	out := make([]string, len(implications))
+	for i, im := range implications {
+		out[i] = strings.TrimSpace(strings.Join(im.given, " and ") + " => " + strings.Join(im.then, " or "))
+	}
+	slices.Sort(out)
+	return out
 }
 
 func TestDiffSyntax(t *testing.T) {
 	for name, c := range map[string]struct {
+		segment     string
 		left, right []string
 		verdict     Verdict
 		detail      string
 	}{
 		"same rule with and without its code": {
+			segment: "L11",
 			left:    []string{"P0102 - If either L1101 or L1102 is present, then the other is required."},
 			right:   []string{"If either L1101 or L1102 is present, then the other is required"},
 			verdict: Same,
 		},
+		"code read when the words are not": {
+			segment: "L11",
+			left:    []string{"P0102: If either L1101 or L1102 are present then both are required"},
+			right:   []string{"If either L1101 or L1102 is present, then the other is required."},
+			verdict: Same,
+		},
 		"pair written as two conditions": {
+			segment: "MS1",
 			left:    []string{"If either MS101 or MS102 is present, then the other is required."},
 			right:   []string{"If MS101 is present, then MS102 is required.", "If MS102 is present, then MS101 is required."},
 			verdict: Same,
 		},
 		"same condition in opposite directions": {
+			segment: "AT7",
 			left:    []string{"C0706 - If AT707 is present, then AT706 is required."},
 			right:   []string{"If AT706 is present then AT707 is required."},
 			verdict: Different,
-			detail:  "only in l: If AT707 is present, then AT706 is required; only in r: If AT706 is present then AT707 is required",
+			detail:  "only in l: C0706 - If AT707 is present, then AT706 is required; only in r: If AT706 is present then AT707 is required",
 		},
 		"required element implies the weaker rule": {
+			segment: "AT7",
 			left:    []string{"C0605 - If AT706 is present, then AT705 is required."},
 			right:   []string{"AT705 is required."},
 			verdict: Different,
 			detail:  "only in r: AT705 is required",
 		},
 		"implied through another element": {
-			left: []string{"If MS103 is present, then MS102 is required."},
+			segment: "MS1",
+			left:    []string{"If MS103 is present, then MS102 is required."},
 			right: []string{
 				"If MS103 is present, then MS101 is required.",
 				"If either MS101 or MS102 is present, then the other is required.",
@@ -53,56 +106,65 @@ func TestDiffSyntax(t *testing.T) {
 				"If either MS101 or MS102 is present, then the other is required | If MS102 is present, then MS103 is required",
 		},
 		"one of three is not one of two": {
+			segment: "MS1",
 			left:    []string{"If MS101 is present, then at least one of MS102 or MS103 is required."},
 			right:   []string{"L01020304 - If MS101 is present, then at least one of MS102, MS103 or MS104 is required."},
 			verdict: Different,
 			detail:  "only in l: If MS101 is present, then at least one of MS102 or MS103 is required",
 		},
 		"either of two written with or": {
+			segment: "L11",
 			left:    []string{"R0103 - At least one of L1101 or L1103 is required."},
 			right:   []string{"L1101 or L1103 is required."},
 			verdict: Same,
 		},
 		"one of two after a condition written with or": {
+			segment: "MS1",
 			left:    []string{"L010203 - If MS101 is present, then at least one of MS102 or MS103 is required."},
 			right:   []string{"If MS101 is present, then MS102 or MS103 is required."},
 			verdict: Same,
 		},
 		"each of a list written with and": {
+			segment: "AT8",
 			left:    []string{"AT801, AT802, AT803, AT804 are required."},
 			right:   []string{"AT801, AT802 and AT803 are required."},
 			verdict: Different,
 			detail:  "only in l: AT801, AT802, AT803, AT804 are required",
 		},
 		"either of two is weaker than one of them": {
+			segment: "L11",
 			left:    []string{"L1101 is required."},
 			right:   []string{"R0103 - At least one of L1101 or L1103 is required."},
 			verdict: Different,
 			detail:  "only in l: L1101 is required",
 		},
 		"capital letters": {
+			segment: "AT7",
 			left:    []string{"P0102 - If either AT701 or AT702 is present, then the other is required."},
 			right:   []string{"IF EITHER AT701 OR AT702 IS PRESENT, THEN THE OTHER IS REQUIRED."},
 			verdict: Same,
 		},
 		"sentence in lower case": {
+			segment: "MS1",
 			left:    []string{"C0201 - If MS102 is present, then MS101 is required."},
 			right:   []string{"if MS102 is present, then MS101 is required"},
 			verdict: Same,
 		},
 		"exclusion in another order": {
+			segment: "AT7",
 			left:    []string{"E0103 - Only one of AT701 or AT703 may be present."},
 			right:   []string{"Only one AT703 or AT701 may be present."},
 			verdict: Same,
 		},
 		"stated by one guide": {
+			segment: "L11",
 			left:    []string{"R0103 - At least one of L1101 or L1103 is required."},
 			verdict: OneSide,
 			detail:  "not stated in r",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f, ok := diffSyntax(Finding{}, "l", "r", syntaxPair(c.left, c.right))
+			f, ok := diffSyntax(Finding{}, "l", "r", syntaxPair(c.segment, c.left, c.right))
 			if !ok || f.Verdict != c.verdict || f.Detail != c.detail {
 				t.Fatalf("verdict = %s, detail = %q, want %s, %q", f.Verdict, f.Detail, c.verdict, c.detail)
 			}
@@ -111,7 +173,7 @@ func TestDiffSyntax(t *testing.T) {
 }
 
 func TestUnreadSyntaxNotesStayForReview(t *testing.T) {
-	p := syntaxPair(
+	p := syntaxPair("B10",
 		[]string{"E0105 - Only one of B1001 or B1005 may be present."},
 		[]string{"B1001 is required.", "B1002 is required when used in Transaction Set 214."},
 	)

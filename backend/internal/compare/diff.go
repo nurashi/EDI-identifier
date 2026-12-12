@@ -304,8 +304,8 @@ func repetitionText(r Requirement) string {
 
 func diffConditions(f Finding, lid, rid string, p Pair) (Finding, bool) {
 	f.Category = "condition"
-	_, lc := splitConditions(p.Left.Conditions)
-	_, rc := splitConditions(p.Right.Conditions)
+	_, lc := splitConditions(p.Left.Key.Segment, p.Left.Conditions)
+	_, rc := splitConditions(p.Right.Key.Segment, p.Right.Conditions)
 	l, r := conditionSet(lc), conditionSet(rc)
 	f.Left, f.Right = conditionText(lc), conditionText(rc)
 	switch {

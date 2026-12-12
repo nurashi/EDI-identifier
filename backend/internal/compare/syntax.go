@@ -17,59 +17,67 @@ type syntaxRule struct {
 }
 
 const (
-	element  = `[A-Z][A-Z0-9]{1,2}[0-9]{2}`
-	elements = element + `(?:(?:,? (?:or|and) |, )` + element + `)*`
+	element = `[A-Z][A-Z0-9]{1,2}[0-9]{2}`
+	list    = element + `(?:(?:,? (?:or|and) |, )` + element + `)*`
+	allList = element + `(?:(?:,? and |, )` + element + `)*`
+	anyList = element + `(?:, ` + element + `)*,? or ` + element
 )
 
 var (
-	ruleCode     = regexp.MustCompile(`^[PRECL][0-9]{4,} - `)
+	ruleCode     = regexp.MustCompile(`^([PRECL])((?:[0-9]{2}){2,})(?:\s*[-:]\s*|$)`)
 	elementNames = regexp.MustCompile(element)
 )
 
+type reader func(lists [][]string) []implication
+
 var sentences = []struct {
 	pattern *regexp.Regexp
-	read    func(groups []string) []implication
+	read    reader
 }{
-	{sentence(`(` + elements + `) (?:is|are) required`), required},
-	{sentence(`At least one of (` + elements + `) is required`), atLeastOne},
-	{sentence(`Only one (?:of )?(` + elements + `) may be present`), exclusive},
-	{sentence(`If either (` + elements + `) (?:is|are) present,? then the others? (?:is|are) required`), paired},
-	{sentence(`If (` + element + `) is present,? then (` + elements + `) (?:is|are) required`), conditional},
-	{sentence(`If (` + element + `) is present,? then at least one of (` + elements + `) is required`), listConditional},
+	{sentence(`(` + allList + `) (?:is|are) required`), required},
+	{sentence(`(` + anyList + `) (?:is|are) required`), atLeastOne},
+	{sentence(`At least one of (` + list + `) is required`), atLeastOne},
+	{sentence(`Only one (?:of )?(` + list + `) may be present`), exclusive},
+	{sentence(`If either (` + list + `) (?:is|are) present,? then the others? (?:is|are) required`), paired},
+	{sentence(`If (` + element + `) is present,? then (` + allList + `) (?:is|are) required`), conditional},
+	{sentence(`If (` + element + `) is present,? then (` + anyList + `) (?:is|are) required`), listConditional},
+	{sentence(`If (` + element + `) is present,? then at least one of (` + list + `) is required`), listConditional},
+}
+
+var codeReaders = map[string]reader{
+	"P": paired,
+	"R": atLeastOne,
+	"E": exclusive,
+	"C": conditional,
+	"L": listConditional,
 }
 
 func sentence(pattern string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)^` + pattern + `$`)
 }
 
-func names(list string) []string {
-	return elementNames.FindAllString(strings.ToUpper(list), -1)
+func required(lists [][]string) []implication {
+	return conditional([][]string{nil, lists[0]})
 }
 
-func required(groups []string) []implication {
-	return demand(nil, groups[0])
+func atLeastOne(lists [][]string) []implication {
+	return []implication{{then: lists[0]}}
 }
 
-func atLeastOne(groups []string) []implication {
-	return []implication{{then: names(groups[0])}}
-}
-
-func exclusive(groups []string) []implication {
-	all := names(groups[0])
+func exclusive(lists [][]string) []implication {
 	var out []implication
-	for i, a := range all {
-		for _, b := range all[i+1:] {
+	for i, a := range lists[0] {
+		for _, b := range lists[0][i+1:] {
 			out = append(out, implication{given: []string{a, b}})
 		}
 	}
 	return out
 }
 
-func paired(groups []string) []implication {
-	all := names(groups[0])
+func paired(lists [][]string) []implication {
 	var out []implication
-	for _, a := range all {
-		for _, b := range all {
+	for _, a := range lists[0] {
+		for _, b := range lists[0] {
 			if a != b {
 				out = append(out, implication{given: []string{a}, then: []string{b}})
 			}
@@ -78,40 +86,51 @@ func paired(groups []string) []implication {
 	return out
 }
 
-func conditional(groups []string) []implication {
-	return demand(names(groups[0]), groups[1])
-}
-
-func listConditional(groups []string) []implication {
-	return []implication{{given: names(groups[0]), then: names(groups[1])}}
-}
-
-func demand(given []string, list string) []implication {
-	then := names(list)
-	if strings.Contains(strings.ToLower(list), " or ") {
-		return []implication{{given: given, then: then}}
-	}
-	out := make([]implication, len(then))
-	for i, name := range then {
-		out[i] = implication{given: given, then: []string{name}}
+func conditional(lists [][]string) []implication {
+	out := make([]implication, len(lists[1]))
+	for i, name := range lists[1] {
+		out[i] = implication{given: lists[0], then: []string{name}}
 	}
 	return out
 }
 
-func readRule(text string) (syntaxRule, bool) {
-	text = strings.TrimSuffix(ruleCode.ReplaceAllString(squash(text), ""), ".")
+func listConditional(lists [][]string) []implication {
+	return []implication{{given: lists[0], then: lists[1]}}
+}
+
+func readRule(segment, text string) (syntaxRule, bool) {
+	text = strings.TrimSuffix(squash(text), ".")
+	if m := ruleCode.FindStringSubmatch(text); m != nil {
+		return syntaxRule{text: text, implications: readCode(segment, m[1], m[2])}, true
+	}
 	for _, s := range sentences {
 		if m := s.pattern.FindStringSubmatch(text); m != nil {
-			return syntaxRule{text: text, implications: s.read(m[1:])}, true
+			lists := make([][]string, len(m)-1)
+			for i, group := range m[1:] {
+				lists[i] = elementNames.FindAllString(strings.ToUpper(group), -1)
+			}
+			return syntaxRule{text: text, implications: s.read(lists)}, true
 		}
 	}
 	return syntaxRule{}, false
 }
 
-func splitConditions(conditions []Condition) (rules []syntaxRule, prose []Condition) {
+func readCode(segment, letter, digits string) []implication {
+	var all []string
+	for i := 0; i < len(digits); i += 2 {
+		all = append(all, segment+digits[i:i+2])
+	}
+	lists := [][]string{all}
+	if letter == "C" || letter == "L" {
+		lists = [][]string{all[:1], all[1:]}
+	}
+	return codeReaders[letter](lists)
+}
+
+func splitConditions(segment string, conditions []Condition) (rules []syntaxRule, prose []Condition) {
 	for _, c := range conditions {
 		if c.Kind == "syntax" {
-			if rule, ok := readRule(c.Text); ok {
+			if rule, ok := readRule(segment, c.Text); ok {
 				rules = append(rules, rule)
 				continue
 			}
@@ -174,8 +193,8 @@ func ruleText(rules []syntaxRule) string {
 
 func diffSyntax(f Finding, lid, rid string, p Pair) (Finding, bool) {
 	f.Category = "syntax"
-	l, _ := splitConditions(p.Left.Conditions)
-	r, _ := splitConditions(p.Right.Conditions)
+	l, _ := splitConditions(p.Left.Key.Segment, p.Left.Conditions)
+	r, _ := splitConditions(p.Right.Key.Segment, p.Right.Conditions)
 	f.Left, f.Right = ruleText(l), ruleText(r)
 	switch {
 	case len(l) == 0 && len(r) == 0:
