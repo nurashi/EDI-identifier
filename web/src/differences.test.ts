@@ -62,13 +62,29 @@ test("repetition under review shows the qualifiers each guide covers", () => {
 test("syntax shows only the rules the other guide does not have", () => {
   const syntax = field({
     category: "syntax",
-    left: "If AT706 is present, then AT705 is required | If AT707 is present, then AT706 is required",
-    right: "AT705 is required",
-    detail: "only in chr: If AT707 is present, then AT706 is required; only in kbx: AT705 is required",
+    left_value: {
+      rules: ["If AT706 is present, then AT705 is required", "If AT707 is present, then AT706 is required"],
+      unshared: ["If AT707 is present, then AT706 is required"],
+    },
+    right_value: { rules: ["AT705 is required"], unshared: ["AT705 is required"] },
   });
   const [difference] = differencesOf(syntax);
   expect(difference?.left.items).toEqual(["If AT707 is present, then AT706 is required"]);
   expect(difference?.right.items).toEqual(["AT705 is required"]);
+});
+
+test("rules that the other guide implies are counted, not called missing", () => {
+  const syntax = field({
+    category: "syntax",
+    left_value: { rules: ["AT705 is required"] },
+    right_value: {
+      rules: ["AT705 is required", "If AT707 is present, then AT706 is required"],
+      unshared: ["If AT707 is present, then AT706 is required"],
+    },
+  });
+  const [difference] = differencesOf(syntax);
+  expect(difference?.left).toMatchObject({ text: "1 rule", note: "implied by the other guide" });
+  expect(difference?.right.items).toEqual(["If AT707 is present, then AT706 is required"]);
 });
 
 test("codes lists those the other guide does not allow", () => {

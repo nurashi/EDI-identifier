@@ -27,9 +27,7 @@ function pageOf(evidence: Evidence[], support: Support): number | undefined {
   return (evidence.find(({ supports }) => supports?.includes(support)) ?? evidence[0])?.page;
 }
 
-const stated = (text: string) => text !== "not stated";
-
-function usage({ level, label }: Statement): Value {
+function usageValue({ level, label }: Statement): Value {
   if (!level) return {};
   const text = level.replaceAll("_", " ");
   if (!label) return { text };
@@ -39,7 +37,7 @@ function usage({ level, label }: Statement): Value {
 export const statementOf = (finding: Finding, side: Side): Statement =>
   side === "left" ? finding.left_value : finding.right_value;
 
-function codes({ codes, all_codes, standard_total, reference, unshared = [] }: Statement): Value {
+function codeValue({ codes, all_codes, standard_total, reference, unshared = [] }: Statement): Value {
   const note = reference && `same list as ${reference}`;
   if (codes) {
     return {
@@ -78,49 +76,30 @@ function repetitions({ verdict, left_key, right_key, left_value: left, right_val
   }));
 }
 
-export function ownRules({ detail, verdict, left, right }: Finding, side: Side): string[] {
-  const text = side === "left" ? left : right;
-  const rules = stated(text) ? text.split(" | ") : [];
-  if (verdict !== "different") return rules;
-  const unshared = detail?.split(/: | \| |; /) ?? [];
-  return rules.filter((rule) => unshared.includes(rule));
+function ruleValue({ rules, unshared = [] }: Statement): Value {
+  if (!rules) return {};
+  if (unshared.length > 0) return { items: unshared };
+  return { text: rules.length === 1 ? "1 rule" : `${rules.length} rules`, note: "implied by the other guide" };
 }
 
-function notes({ rules }: Statement): Value {
+function noteValue({ rules }: Statement): Value {
   if (!rules) return {};
   return { text: rules.length === 1 ? "1 note" : `${rules.length} notes`, note: "in free text" };
 }
 
 function describe(finding: Finding): Row[] {
-  const { category, left, right } = finding;
-  const both = (read: (side: Side) => Value) => ({
-    left: stated(left) ? read("left") : {},
-    right: stated(right) ? read("right") : {},
-  });
-  switch (category) {
+  const both = (read: (statement: Statement) => Value) => ({ left: read(finding.left_value), right: read(finding.right_value) });
+  switch (finding.category) {
     case "usage":
-      return [
-        { property: "Usage", kind: "value", support: "usage", left: usage(finding.left_value), right: usage(finding.right_value) },
-      ];
+      return [{ property: "Usage", kind: "value", support: "usage", ...both(usageValue) }];
     case "codes":
-      return [
-        { property: "Codes", kind: "codes", support: "codes", left: codes(finding.left_value), right: codes(finding.right_value) },
-      ];
+      return [{ property: "Codes", kind: "codes", support: "codes", ...both(codeValue) }];
     case "repetition":
       return repetitions(finding);
     case "syntax":
-      return [
-        {
-          property: "Syntax",
-          kind: "rules",
-          support: "conditions",
-          ...both((side) => ({ items: ownRules(finding, side) })),
-        },
-      ];
+      return [{ property: "Syntax", kind: "rules", support: "conditions", ...both(ruleValue) }];
     case "condition":
-      return [
-        { property: "Notes", kind: "notes", support: "conditions", left: notes(finding.left_value), right: notes(finding.right_value) },
-      ];
+      return [{ property: "Notes", kind: "notes", support: "conditions", ...both(noteValue) }];
   }
 }
 
