@@ -36,18 +36,22 @@ function usage({ level, label }: Statement): Value {
   return { text: label, note: label.toLowerCase() === text ? undefined : text };
 }
 
-function codes(finding: Finding, side: Side): Value {
-  const [own, others] =
-    side === "left" ? [finding.left_codes, finding.right_codes] : [finding.right_codes, finding.left_codes];
-  const [, reference] = /^as (\w+)/.exec(finding[side]) ?? [];
+export const statementOf = (finding: Finding, side: Side): Statement =>
+  side === "left" ? finding.left_value : finding.right_value;
+
+function codes({ codes, all_codes, standard_total, reference, unshared = [] }: Statement): Value {
   const note = reference && `same list as ${reference}`;
-  if (!own) return { text: finding[side].replace(/^(?:as \w+: )?all standard codes \((\d+)\)$/, "all $1 standard codes"), note };
-  return {
-    text: own.length === 1 ? "1 code" : `${own.length} codes`,
-    note,
-    items: own.filter((code) => others && !others.includes(code)),
-    shared: own.filter((code) => !others || others.includes(code)),
-  };
+  if (codes) {
+    return {
+      text: codes.length === 1 ? "1 code" : `${codes.length} codes`,
+      note,
+      items: unshared,
+      shared: codes.filter((code) => !unshared.includes(code)),
+    };
+  }
+  if (all_codes) return { text: standard_total ? `all ${standard_total} standard codes` : "all standard codes", note };
+  if (reference) return { text: `same list as ${reference}`, note: "which this guide does not list" };
+  return {};
 }
 
 const LIMITS = [
@@ -99,7 +103,9 @@ function describe(finding: Finding): Row[] {
         { property: "Usage", kind: "value", support: "usage", left: usage(finding.left_value), right: usage(finding.right_value) },
       ];
     case "codes":
-      return [{ property: "Codes", kind: "codes", support: "codes", ...both((side) => codes(finding, side)) }];
+      return [
+        { property: "Codes", kind: "codes", support: "codes", left: codes(finding.left_value), right: codes(finding.right_value) },
+      ];
     case "repetition":
       return repetitions(finding);
     case "syntax":

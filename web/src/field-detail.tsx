@@ -1,21 +1,19 @@
 import { pageURL } from "./api";
-import type { Evidence, Finding } from "./api";
+import type { Evidence, Finding, Statement } from "./api";
 import type { Guide } from "./comparison-page";
-import { ownRules } from "./differences";
+import { ownRules, statementOf } from "./differences";
 import type { Field } from "./fields";
 
 type Side = "left" | "right";
 
-function Codes({ finding, side }: { finding: Finding; side: Side }) {
-  const [own, others] =
-    side === "left" ? [finding.left_codes, finding.right_codes] : [finding.right_codes, finding.left_codes];
-  if (!own) return null;
+function Codes({ statement: { codes, unshared = [] } }: { statement: Statement }) {
+  if (!codes) return null;
   return (
     <section>
       <h4>Codes</h4>
       <ul className="chips">
-        {own.map((code) => (
-          <li key={code} className={others && !others.includes(code) ? "unshared" : undefined}>
+        {codes.map((code) => (
+          <li key={code} className={unshared.includes(code) ? "unshared" : undefined}>
             {code}
           </li>
         ))}
@@ -68,7 +66,7 @@ export function FieldDetail({ field, left, right }: { field: Field; left: Guide;
           <h3>{guide.name}</h3>
           {evidence.length === 0 && <p>Not in this guide</p>}
           {field.findings.map((finding) => {
-            if (finding.category === "codes") return <Codes key="codes" finding={finding} side={side} />;
+            if (finding.category === "codes") return <Codes key="codes" statement={statementOf(finding, side)} />;
             if (finding.category === "syntax" || finding.category === "condition") {
               return <Rules key={finding.category} finding={finding} side={side} />;
             }

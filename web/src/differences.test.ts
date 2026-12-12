@@ -72,8 +72,24 @@ test("syntax shows only the rules the other guide does not have", () => {
 });
 
 test("codes lists those the other guide does not allow", () => {
-  const codes = field({ category: "codes", left: "AA, AB", right: "as AT702: AB, EP", left_codes: ["AA", "AB"], right_codes: ["AB", "EP"] });
+  const codes = field({
+    category: "codes",
+    left_value: { codes: ["AA", "AB"], unshared: ["AA"] },
+    right_value: { codes: ["AB", "EP"], reference: "AT702", unshared: ["EP"] },
+  });
   const [difference] = differencesOf(codes);
   expect(difference?.left).toMatchObject({ text: "2 codes", items: ["AA"], shared: ["AB"] });
   expect(difference?.right).toMatchObject({ text: "2 codes", note: "same list as AT702", items: ["EP"] });
+});
+
+test("a reference to a list the guide does not give is named once", () => {
+  const codes = field({
+    category: "codes",
+    verdict: "one_side",
+    left_value: { reference: "AT702" },
+    right_value: { all_codes: true, standard_total: 51 },
+  });
+  const [difference] = differencesOf(codes);
+  expect(difference?.left).toEqual({ text: "same list as AT702", note: "which this guide does not list", page: 3 });
+  expect(difference?.right).toMatchObject({ text: "all 51 standard codes" });
 });
