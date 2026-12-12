@@ -167,8 +167,7 @@ class Parser:
     def finish(self):
         for s in self.segments:
             for e in s.elements:
-                if e.codes is None and e.type == "ID":
-                    e.codes = {"mode": "unspecified"}
+                e.leave_codes_unlisted()
         for lp in self.loop_pages:
             for s in self.segments:
                 if lp["first"] and (s.segment, s.position) == lp["first"] and s.loop == lp["loop"]:

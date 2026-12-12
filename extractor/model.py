@@ -41,6 +41,12 @@ class Element:
         self.evidence = [(page, "usage", excerpt)]
         self.notes = 0
 
+    def leave_codes_unlisted(self):
+        if self.codes is None and self.type == "ID":
+            page, _, excerpt = self.evidence[0]
+            self.codes = {"mode": "unspecified"}
+            self.evidence.append((page, "codes", excerpt))
+
 
 class Segment:
     def __init__(self, segment, position, page):

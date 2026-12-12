@@ -9,7 +9,7 @@ from unittest.mock import patch
 from . import ecs, spec
 from .__main__ import main
 from .evaluate import evaluate, report
-from .model import Segment, requirements, squash
+from .model import Element, Segment, requirements, squash
 
 ECS_LOOP = """
                                                                 Pos: 130             Repeat: 1
@@ -88,6 +88,14 @@ class ModelTest(unittest.TestCase):
     def test_envelope_is_left_out(self):
         segments = [Segment("GS", "002", 1), Segment("AT7", "140", 2), Segment("IEA", "612", 3)]
         self.assertEqual([r["key"]["segment"] for r in requirements(segments, {})], ["AT7"])
+
+    def test_unlisted_codes_cite_the_element_line(self):
+        line = "B1003 140 Standard Carrier Alpha Code M ID 2/4"
+        element = Element("B1003", {"declared": "required"}, 11, line)
+        element.type = "ID"
+        element.leave_codes_unlisted()
+        self.assertEqual(element.codes, {"mode": "unspecified"})
+        self.assertIn((11, "codes", line), element.evidence)
 
 
 class ECSTest(unittest.TestCase):
