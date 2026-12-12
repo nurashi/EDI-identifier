@@ -1,5 +1,6 @@
 import type { Evidence, Finding, Statement } from "./api";
 import type { Field } from "./fields";
+import { parseKey } from "./requirement-key";
 
 export type Value = {
   text?: string;
@@ -54,15 +55,22 @@ const LIMITS = [
   { key: "loop_repeat", property: "Loop repeat" },
 ] as const;
 
-const limit = (value?: number): Value => (value ? { text: String(value) } : {});
+const limit = (value?: number, note?: string): Value => (value ? { text: String(value), note } : {});
 
-function repetitions({ left_value: left, right_value: right }: Finding): Row[] {
-  return LIMITS.filter(({ key }) => left[key] !== right[key]).map(({ key, property }) => ({
+function scope(key: string): string {
+  const { qualifiers } = parseKey(key);
+  return qualifiers.length > 0 ? `for ${qualifiers.join(", ")}` : "for all qualifiers";
+}
+
+function repetitions({ verdict, left_key, right_key, left_value: left, right_value: right }: Finding): Row[] {
+  const review = verdict === "review";
+  const shown = ({ key }: (typeof LIMITS)[number]) => (review ? left[key] || right[key] : left[key] !== right[key]);
+  return LIMITS.filter(shown).map(({ key, property }) => ({
     property,
     support: key,
     kind: "value",
-    left: limit(left[key]),
-    right: limit(right[key]),
+    left: limit(left[key], review ? scope(left_key) : undefined),
+    right: limit(right[key], review ? scope(right_key) : undefined),
   }));
 }
 

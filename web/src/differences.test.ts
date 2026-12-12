@@ -45,6 +45,20 @@ test("repetition shows only the limit that differs", () => {
   ]);
 });
 
+test("repetition under review shows the qualifiers each guide covers", () => {
+  const repetition = field({
+    category: "repetition",
+    verdict: "review",
+    left_key: "0200:L11@150[QN]",
+    right_key: "0200:L11@150",
+    left_value: { max_use: 1 },
+    right_value: { max_use: 1 },
+  });
+  expect(differencesOf(repetition).map(({ property, left, right }) => [property, left, right])).toEqual([
+    ["Max use", { text: "1", note: "for QN", page: 3 }, { text: "1", note: "for all qualifiers", page: 18 }],
+  ]);
+});
+
 test("syntax shows only the rules the other guide does not have", () => {
   const syntax = field({
     category: "syntax",
