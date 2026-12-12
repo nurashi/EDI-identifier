@@ -38,7 +38,7 @@ type guidePair struct {
 }
 
 func (h handlers) listGuides(c *gin.Context) {
-	versions, err := h.library.Versions(c)
+	versions, err := h.library.Versions(c.Request.Context())
 	if err != nil {
 		fail(c, err)
 		return
@@ -58,7 +58,7 @@ func (h handlers) importGuide(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	version, created, err := h.library.Import(c, compare.Meta{
+	version, created, err := h.library.Import(c.Request.Context(), compare.Meta{
 		Partner:        upload.Partner,
 		PartnerRole:    upload.PartnerRole,
 		TransactionSet: upload.TransactionSet,
@@ -79,7 +79,7 @@ func (h handlers) importGuide(c *gin.Context) {
 }
 
 func (h handlers) getGuide(c *gin.Context) {
-	guide, err := h.library.Guide(c, c.Param("id"))
+	guide, err := h.library.Guide(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		fail(c, err)
 		return
@@ -88,7 +88,7 @@ func (h handlers) getGuide(c *gin.Context) {
 }
 
 func (h handlers) getGuidePDF(c *gin.Context) {
-	path, err := h.library.PDFPath(c, c.Param("id"))
+	path, err := h.library.PDFPath(c.Request.Context(), c.Param("id"))
 	if err != nil {
 		fail(c, err)
 		return
@@ -125,7 +125,7 @@ func (h handlers) report(c *gin.Context) (compare.Report, error) {
 	if err := c.ShouldBindQuery(&pair); err != nil {
 		return compare.Report{}, bindingError(err)
 	}
-	return h.library.Compare(c, pair.Left, pair.Right)
+	return h.library.Compare(c.Request.Context(), pair.Left, pair.Right)
 }
 
 func readFile(header *multipart.FileHeader) ([]byte, error) {

@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"io"
@@ -123,6 +124,10 @@ func (a api) get(path string, status int) *httptest.ResponseRecorder {
 
 func (a api) upload(pdf string, fields map[string]string, status int) *httptest.ResponseRecorder {
 	a.t.Helper()
+	return a.do(uploadRequest(pdf, fields), status)
+}
+
+func uploadRequest(pdf string, fields map[string]string) *http.Request {
 	var body bytes.Buffer
 	form := multipart.NewWriter(&body)
 	for name, value := range fields {
@@ -135,7 +140,7 @@ func (a api) upload(pdf string, fields map[string]string, status int) *httptest.
 	form.Close()
 	r := httptest.NewRequest(http.MethodPost, "/api/guides", &body)
 	r.Header.Set("Content-Type", form.FormDataContentType())
-	return a.do(r, status)
+	return r
 }
 
 func (a api) imported(pdf, partner string, status int) library.Version {
@@ -243,6 +248,17 @@ func TestRejectedImportStoresNothing(t *testing.T) {
 		}
 	}
 	a.upload("crash", guideFields("KBX"), http.StatusBadGateway)
+
+	if all := a.get("/api/guides", http.StatusOK).Body.String(); all != "[]" {
+		t.Fatalf("stored versions = %s", all)
+	}
+}
+
+func TestImportStopsWhenTheClientGoesAway(t *testing.T) {
+	a := newAPI(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	a.handler.ServeHTTP(httptest.NewRecorder(), uploadRequest("local time", guideFields("KBX")).WithContext(ctx))
 
 	if all := a.get("/api/guides", http.StatusOK).Body.String(); all != "[]" {
 		t.Fatalf("stored versions = %s", all)
