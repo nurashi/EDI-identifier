@@ -127,17 +127,23 @@ func readCode(segment, letter, digits string) []implication {
 	return codeReaders[letter](lists)
 }
 
-func splitConditions(segment string, conditions []Condition) (rules []syntaxRule, prose []Condition) {
-	for _, c := range conditions {
+type reading struct {
+	rules []syntaxRule
+	notes []Condition
+}
+
+func readConditions(r Requirement) reading {
+	var out reading
+	for _, c := range r.Conditions {
 		if c.Kind == "syntax" {
-			if rule, ok := readRule(segment, c.Text); ok {
-				rules = append(rules, rule)
+			if rule, ok := readRule(r.Key.Segment, c.Text); ok {
+				out.rules = append(out.rules, rule)
 				continue
 			}
 		}
-		prose = append(prose, c)
+		out.notes = append(out.notes, c)
 	}
-	return rules, prose
+	return out
 }
 
 func (i implication) follows(from []implication) bool {
@@ -198,10 +204,9 @@ func ruleText(rules []syntaxRule) string {
 	return listed(texts)
 }
 
-func diffSyntax(f Finding, lid, rid string, p Pair) (Finding, bool) {
+func diffSyntax(f Finding, lid, rid string, lc, rc reading) (Finding, bool) {
 	f.Category = "syntax"
-	l, _ := splitConditions(p.Left.Key.Segment, p.Left.Conditions)
-	r, _ := splitConditions(p.Right.Key.Segment, p.Right.Conditions)
+	l, r := lc.rules, rc.rules
 	f.Left, f.Right = ruleText(l), ruleText(r)
 	switch {
 	case len(l) == 0 && len(r) == 0:

@@ -6,15 +6,15 @@ import (
 	"testing"
 )
 
-func syntaxPair(segment string, left, right []string) Pair {
-	requirement := func(texts []string) Requirement {
+func readings(segment string, left, right []string) (reading, reading) {
+	read := func(texts []string) reading {
 		r := Requirement{Key: Key{Segment: segment}}
 		for _, t := range texts {
 			r.Conditions = append(r.Conditions, Condition{Kind: "syntax", Text: t})
 		}
-		return r
+		return readConditions(r)
 	}
-	return Pair{Left: requirement(left), Right: requirement(right)}
+	return read(left), read(right)
 }
 
 func TestReadRule(t *testing.T) {
@@ -182,7 +182,8 @@ func TestDiffSyntax(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f, ok := diffSyntax(Finding{}, "l", "r", syntaxPair(c.segment, c.left, c.right))
+			l, r := readings(c.segment, c.left, c.right)
+			f, ok := diffSyntax(Finding{}, "l", "r", l, r)
 			if !ok || f.Verdict != c.verdict || f.Detail != c.detail {
 				t.Fatalf("verdict = %s, detail = %q, want %s, %q", f.Verdict, f.Detail, c.verdict, c.detail)
 			}
@@ -191,15 +192,15 @@ func TestDiffSyntax(t *testing.T) {
 }
 
 func TestUnreadSyntaxNotesStayForReview(t *testing.T) {
-	p := syntaxPair("B10",
+	l, r := readings("B10",
 		[]string{"E0105 - Only one of B1001 or B1005 may be present."},
 		[]string{"B1001 is required.", "B1002 is required when used in Transaction Set 214."},
 	)
-	syntax, _ := diffSyntax(Finding{}, "l", "r", p)
+	syntax, _ := diffSyntax(Finding{}, "l", "r", l, r)
 	if syntax.Right != "B1001 is required" {
 		t.Fatalf("compared rules = %q", syntax.Right)
 	}
-	prose, ok := diffConditions(Finding{}, "l", "r", p)
+	prose, ok := diffConditions(Finding{}, "l", "r", l, r)
 	if !ok || prose.Verdict != OneSide || prose.Right != "[syntax] B1002 is required when used in Transaction Set 214." {
 		t.Fatalf("condition finding = %+v", prose)
 	}
