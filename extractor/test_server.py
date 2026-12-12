@@ -1,4 +1,5 @@
 import json
+import socket
 import subprocess
 import threading
 import unittest
@@ -54,6 +55,12 @@ class ServerTest(unittest.TestCase):
         with patch("extractor.layouts.pdf_pages", side_effect=UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")):
             status, body = self.request("POST", "/extract", b"%PDF")
         self.assertEqual((status, body), (500, {"error": "extraction failed"}))
+
+    def test_stalled_body_is_dropped(self):
+        with patch.object(QuietHandler, "timeout", 0.2):
+            with socket.create_connection(self.server.server_address, timeout=5) as client:
+                client.sendall(b"POST /extract HTTP/1.1\r\nContent-Length: 100\r\n\r\n%PDF")
+                self.assertEqual(client.recv(1024), b"")
 
     def test_large_pdf_is_rejected(self):
         with patch("extractor.server.MAX_PDF_BYTES", 3):

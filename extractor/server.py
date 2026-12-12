@@ -19,6 +19,8 @@ def read_upload(pdf):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30
+
     def do_GET(self):
         if self.path != "/healthz":
             return self.fail(HTTPStatus.NOT_FOUND, "not found")
@@ -32,8 +34,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(HTTPStatus.LENGTH_REQUIRED, "Content-Length is required")
         if int(length) > MAX_PDF_BYTES:
             return self.fail(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "PDF is too large")
+        pdf = self.rfile.read(int(length))
         try:
-            document = read_upload(self.rfile.read(int(length)))
+            document = read_upload(pdf)
         except subprocess.SubprocessError:
             return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, "file is not a readable PDF")
         except UnknownLayout as error:
