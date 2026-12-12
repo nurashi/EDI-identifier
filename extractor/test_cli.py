@@ -23,7 +23,7 @@ class SourceIdentityTest(unittest.TestCase):
 
     def test_wrong_hash_stops_before_reading_pages(self):
         self.pdf.write_bytes(b"%PDF-other")
-        with patch("extractor.__main__.pdf_pages") as pages:
+        with patch("extractor.layouts.pdf_pages") as pages:
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 extract(self.pdf, self.meta)
             pages.assert_not_called()
@@ -31,14 +31,14 @@ class SourceIdentityTest(unittest.TestCase):
         self.parser.parse.assert_not_called()
 
     def test_wrong_page_count_stops_before_parsing(self):
-        with patch("extractor.__main__.pdf_pages", return_value=["one", "two"]):
+        with patch("extractor.layouts.pdf_pages", return_value=["one", "two"]):
             with self.assertRaisesRegex(ValueError, "page count"):
                 extract(self.pdf, self.meta)
         self.parser.detect.assert_not_called()
         self.parser.parse.assert_not_called()
 
     def test_matching_document_is_parsed(self):
-        with patch("extractor.__main__.pdf_pages", return_value=["one"]):
+        with patch("extractor.layouts.pdf_pages", return_value=["one"]):
             self.assertEqual(extract(self.pdf, self.meta), {"guide": self.meta, "requirements": []})
         self.parser.detect.assert_called_once_with(["one"])
         self.parser.parse.assert_called_once_with(["one"])

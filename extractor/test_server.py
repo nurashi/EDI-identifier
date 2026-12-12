@@ -33,20 +33,20 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/healthz"), (200, {"status": "ok"}))
 
     def test_returns_pages_and_requirements(self):
-        with patch("extractor.server.pdf_pages", return_value=["page one"]), \
-             patch("extractor.server.parse", return_value=[{"key": "AT7"}]):
+        with patch("extractor.layouts.pdf_pages", return_value=["page one"]), \
+             patch("extractor.layouts.parse", return_value=[{"key": "AT7"}]):
             status, body = self.request("POST", "/extract", b"%PDF")
         self.assertEqual(status, 200)
         self.assertEqual(body, {"pages": ["page one"], "requirements": [{"key": "AT7"}]})
 
     def test_unknown_layout_is_rejected(self):
-        with patch("extractor.server.pdf_pages", return_value=["page"]), \
-             patch("extractor.server.parse", side_effect=UnknownLayout("guide layout not recognised")):
+        with patch("extractor.layouts.pdf_pages", return_value=["page"]), \
+             patch("extractor.layouts.parse", side_effect=UnknownLayout("guide layout not recognised")):
             status, body = self.request("POST", "/extract", b"%PDF")
         self.assertEqual((status, body), (422, {"error": "guide layout not recognised"}))
 
     def test_unreadable_pdf_is_rejected(self):
-        with patch("extractor.server.pdf_pages", side_effect=subprocess.CalledProcessError(1, "pdftotext")):
+        with patch("extractor.layouts.pdf_pages", side_effect=subprocess.CalledProcessError(1, "pdftotext")):
             status, body = self.request("POST", "/extract", b"not a pdf")
         self.assertEqual((status, body), (422, {"error": "file is not a readable PDF"}))
 

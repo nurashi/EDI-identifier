@@ -4,18 +4,17 @@ import tempfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .layouts import UnknownLayout, parse
-from .model import pdf_pages
+from .layouts import UnknownLayout, read
 
 MAX_PDF_BYTES = 32 << 20
 
 
-def extract(pdf):
+def read_upload(pdf):
     with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
         f.write(pdf)
         f.flush()
-        pages = pdf_pages(f.name)
-    return {"pages": pages, "requirements": parse(pages)}
+        pages, requirements = read(f.name)
+    return {"pages": pages, "requirements": requirements}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -33,7 +32,7 @@ class Handler(BaseHTTPRequestHandler):
         if int(length) > MAX_PDF_BYTES:
             return self.fail(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "PDF is too large")
         try:
-            document = extract(self.rfile.read(int(length)))
+            document = read_upload(self.rfile.read(int(length)))
         except subprocess.SubprocessError:
             return self.fail(HTTPStatus.UNPROCESSABLE_ENTITY, "file is not a readable PDF")
         except UnknownLayout as error:

@@ -5,18 +5,15 @@ import sys
 from pathlib import Path
 
 from .evaluate import evaluate, report, summary
-from .layouts import parse
-from .model import pdf_pages
+from .layouts import read
 from .server import serve
 
 
 def extract(pdf, meta):
     if hashlib.sha256(Path(pdf).read_bytes()).hexdigest() != meta["source"]["sha256"]:
         raise ValueError("PDF SHA-256 does not match the supplied guide metadata")
-    pages = pdf_pages(pdf)
-    if len(pages) != meta["source"]["pages"]:
-        raise ValueError("PDF page count does not match the supplied guide metadata")
-    return {"guide": meta, "requirements": parse(pages)}
+    _, requirements = read(pdf, meta["source"]["pages"])
+    return {"guide": meta, "requirements": requirements}
 
 
 def main():
