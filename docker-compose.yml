@@ -29,7 +29,6 @@ services:
     environment:
       DATABASE_URL: postgres://edi:edi@postgres:5432/edi
       EXTRACTOR_URL: http://extractor:8000
-      PDF_DIR: /data/pdfs
     ports:
       - "8080:8080"
     volumes:

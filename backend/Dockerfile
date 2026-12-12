@@ -9,6 +9,6 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api \
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/api /api
 COPY --from=build --chown=nonroot:nonroot /out/pdfs /data/pdfs
-ENV GIN_MODE=release
+ENV GIN_MODE=release PDF_DIR=/data/pdfs
 EXPOSE 8080
 ENTRYPOINT ["/api"]
