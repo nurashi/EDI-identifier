@@ -89,6 +89,7 @@ func fakeExtractor(w http.ResponseWriter, r *http.Request) {
 type api struct {
 	t       *testing.T
 	handler http.Handler
+	pdfs    string
 }
 
 func newAPI(t *testing.T) api {
@@ -104,14 +105,15 @@ func newAPI(t *testing.T) api {
 	t.Cleanup(db.Close)
 	extractor := httptest.NewServer(http.HandlerFunc(fakeExtractor))
 	t.Cleanup(extractor.Close)
-	lib, err := library.Open(t.Context(), db, t.TempDir(), extract.NewClient(extractor.URL))
+	pdfs := t.TempDir()
+	lib, err := library.Open(t.Context(), db, pdfs, extract.NewClient(extractor.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.Exec(t.Context(), "TRUNCATE guides CASCADE"); err != nil {
 		t.Fatal(err)
 	}
-	return api{t, New(lib)}
+	return api{t, New(lib), pdfs}
 }
 
 func (a api) do(r *http.Request, status int) *httptest.ResponseRecorder {
@@ -221,6 +223,19 @@ func TestStoredGuideAndPDF(t *testing.T) {
 	}
 	a.get("/api/guides/unknown", http.StatusNotFound)
 	a.get("/api/guides/unknown/pdf", http.StatusNotFound)
+}
+
+func TestLostPDF(t *testing.T) {
+	a := newAPI(t)
+	id := a.imported("local time", "KBX", http.StatusCreated).Guide.ID
+	if err := os.RemoveAll(a.pdfs); err != nil {
+		t.Fatal(err)
+	}
+
+	w := a.get("/api/guides/"+id+"/pdf", http.StatusNotFound)
+	if got, want := w.Body.String(), `{"error":"PDF of the guide is missing"}`; got != want {
+		t.Fatalf("body = %s, want %s", got, want)
+	}
 }
 
 func TestComparison(t *testing.T) {

@@ -65,7 +65,7 @@ func (l *Library) PDFPath(ctx context.Context, id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return l.files.path(v.Guide.Source.SHA256), nil
+	return l.files.stored(v.Guide.Source.SHA256)
 }
 
 func (l *Library) Compare(ctx context.Context, leftID, rightID string) (compare.Report, error) {

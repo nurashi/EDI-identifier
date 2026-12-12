@@ -1,9 +1,13 @@
 package library
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 )
+
+var ErrMissingPDF = errors.New("PDF of the guide is missing")
 
 type files struct {
 	dir string
@@ -11,6 +15,18 @@ type files struct {
 
 func (f files) path(sha256 string) string {
 	return filepath.Join(f.dir, sha256+".pdf")
+}
+
+func (f files) stored(sha256 string) (string, error) {
+	p := f.path(sha256)
+	_, err := os.Stat(p)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return "", ErrMissingPDF
+	case err != nil:
+		return "", err
+	}
+	return p, nil
 }
 
 func (f files) save(sha256 string, pdf []byte) error {

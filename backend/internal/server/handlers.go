@@ -143,7 +143,7 @@ func fail(c *gin.Context, err error) {
 		status, message = request.status, request.message
 	} else if input, ok := errors.AsType[*library.InputError](err); ok {
 		status, message = http.StatusUnprocessableEntity, input.Reason
-	} else if errors.Is(err, library.ErrNotFound) {
+	} else if errors.Is(err, library.ErrNotFound) || errors.Is(err, library.ErrMissingPDF) {
 		status, message = http.StatusNotFound, err.Error()
 	} else if errors.Is(err, extract.ErrUnavailable) {
 		status, message = http.StatusBadGateway, "extraction service is not available"
