@@ -40,6 +40,65 @@ const CATEGORIES: { category: Report["findings"][number]["category"]; label: str
   { category: "condition", label: "Notes" },
 ];
 
+export type CategoryCount = { label: string; count: number };
+
+export function categoryCounts(report: Report): CategoryCount[] {
+  const differing = report.findings.filter(({ verdict }) => verdict !== "same");
+  return CATEGORIES.map(({ category, label }) => ({
+    label,
+    count: differing.filter((finding) => finding.category === category).length,
+  })).filter(({ count }) => count > 0);
+}
+
+type SummaryProps = { counts: Record<Status, number>; pair: Pair; byCategory: CategoryCount[] };
+
+export function Summary({ counts, pair, byCategory }: SummaryProps) {
+  return (
+    <header className="summary">
+      <h1>{headline(counts, pair.left.name, pair.right.name)}</h1>
+      <ul className="tally" aria-label="Elements by result">
+        {TALLY.filter(({ status }) => counts[status] > 0).map(({ status, label }) => (
+          <li key={status} data-status={status}>
+            <StatusIcon status={status} />
+            <strong>{counts[status]}</strong> {label(pair)}
+          </li>
+        ))}
+      </ul>
+      {byCategory.length > 0 && (
+        <p className="by-category">
+          {byCategory.map(({ label, count }) => (
+            <span key={label}>
+              {label} <strong>{count}</strong>
+            </span>
+          ))}
+        </p>
+      )}
+    </header>
+  );
+}
+
+type PairCrumbsProps = { pair: Pair; labels: [string, string]; onSwap: () => void };
+
+export function PairCrumbs({ pair: { left, right }, labels, onSwap }: PairCrumbsProps) {
+  return (
+    <>
+      <span className="crumb guide-chip" data-side="left">
+        <PartnerDot side="left" />
+        <strong>{left.name}</strong>
+        <span className="crumb-detail">{labels[0]}</span>
+      </span>
+      <button type="button" className="icon-button swap" onClick={onSwap} aria-label="Swap sides" title="Swap sides">
+        <ArrowLeftRight size={14} aria-hidden="true" />
+      </button>
+      <span className="crumb guide-chip" data-side="right">
+        <PartnerDot side="right" />
+        <strong>{right.name}</strong>
+        <span className="crumb-detail">{labels[1]}</span>
+      </span>
+    </>
+  );
+}
+
 function firstField(segment: Segment, block: Block | undefined): Field | undefined {
   if (isInOneGuide(segment)) return segment.field;
   if (block?.kind === "segment") return block.differing[0]?.field;
@@ -71,13 +130,7 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
 
   const segments = useMemo(() => segmentsOf(report), [report]);
   const counts = useMemo(() => countBy(fieldsOf(segments)), [segments]);
-  const byCategory = useMemo(() => {
-    const differing = report.findings.filter(({ verdict }) => verdict !== "same");
-    return CATEGORIES.map(({ category, label }) => ({
-      label,
-      count: differing.filter((finding) => finding.category === category).length,
-    })).filter(({ count }) => count > 0);
-  }, [report]);
+  const byCategory = useMemo(() => categoryCounts(report), [report]);
   const query = params.get("q") ?? "";
   const model = useMemo(() => listModel(segments, query, open), [segments, query, open]);
   const selected = locate(segments, params.get("el") ?? undefined);
@@ -219,43 +272,12 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
         <span className="crumb-sep" aria-hidden="true">
           /
         </span>
-        <span className="crumb guide-chip" data-side="left">
-          <PartnerDot side="left" />
-          <strong>{left.name}</strong>
-          <span className="crumb-detail">{labels[0]}</span>
-        </span>
-        <button type="button" className="icon-button swap" onClick={swap} aria-label="Swap sides" title="Swap sides">
-          <ArrowLeftRight size={14} aria-hidden="true" />
-        </button>
-        <span className="crumb guide-chip" data-side="right">
-          <PartnerDot side="right" />
-          <strong>{right.name}</strong>
-          <span className="crumb-detail">{labels[1]}</span>
-        </span>
+        <PairCrumbs pair={pair} labels={labels} onSwap={swap} />
       </TopBar>
       <div className="split" data-inspector={selected ? "open" : undefined}>
         <div className="scroller">
           <div className="comparison">
-            <header className="summary">
-              <h1>{headline(counts, left.name, right.name)}</h1>
-              <ul className="tally" aria-label="Elements by result">
-                {TALLY.filter(({ status }) => counts[status] > 0).map(({ status, label }) => (
-                  <li key={status} data-status={status}>
-                    <StatusIcon status={status} />
-                    <strong>{counts[status]}</strong> {label(pair)}
-                  </li>
-                ))}
-              </ul>
-              {byCategory.length > 0 && (
-                <p className="by-category">
-                  {byCategory.map(({ label, count }) => (
-                    <span key={label}>
-                      {label} <strong>{count}</strong>
-                    </span>
-                  ))}
-                </p>
-              )}
-            </header>
+            <Summary counts={counts} pair={pair} byCategory={byCategory} />
             <Spine segments={segments} current={selected?.segment.id} onJump={jump} {...pair} />
             <div className="toolbar" role="search">
               <label className="search">

@@ -47,6 +47,8 @@ function pairCommands(guides: GuideVersion[], go: (path: string) => void): Comma
 export function Workspace() {
   const guides = useLoaderData<typeof loadLibrary>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const query = new URLSearchParams(location.search);
   const { revalidate } = useRevalidator();
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [viewCommands, setViewCommands] = useState<Command[]>([]);
@@ -108,6 +110,9 @@ export function Workspace() {
       <div className="workspace" data-menu={menu || undefined}>
         <Sidebar
           guides={guides}
+          left={query.get("left")}
+          right={query.get("right")}
+          comparing={location.pathname === "/compare" || location.pathname === "/workspace"}
           theme={theme}
           onTheme={toggleTheme}
           onOpen={setOverlay}
@@ -133,17 +138,16 @@ export function Workspace() {
 
 type SidebarProps = {
   guides: GuideVersion[];
+  left: string | null;
+  right: string | null;
+  comparing: boolean;
   theme: "light" | "dark";
   onTheme: () => void;
   onOpen: (overlay: Overlay) => void;
   onNavigate: () => void;
 };
 
-function Sidebar({ guides, theme, onTheme, onOpen, onNavigate }: SidebarProps) {
-  const location = useLocation();
-  const query = new URLSearchParams(location.search);
-  const [left, right] = [query.get("left"), query.get("right")];
-  const comparing = location.pathname === "/compare" || location.pathname === "/workspace";
+export function Sidebar({ guides, left, right, comparing, theme, onTheme, onOpen, onNavigate }: SidebarProps) {
   const ThemeIcon = theme === "dark" ? Sun : Moon;
 
   return (

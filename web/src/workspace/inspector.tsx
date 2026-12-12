@@ -143,7 +143,7 @@ function Rules({ statement: { rules, unshared = [] } }: { statement: Statement }
   );
 }
 
-function FindingBlock({ finding, left, right }: Pair & { finding: Finding }) {
+export function FindingBlock({ finding, left, right }: Pair & { finding: Finding }) {
   const pair = { left, right };
   const statement = (side: Side) => statementOf(finding, side);
   return (
@@ -191,7 +191,7 @@ function CodeSplit({ finding, left, right }: Pair & { finding: Finding }) {
   );
 }
 
-function Sources({ side, guide, evidence }: { side: Side; guide: Guide; evidence: Evidence[] }) {
+export function Sources({ side, guide, evidence }: { side: Side; guide: Guide; evidence: Evidence[] }) {
   const pages = [...Map.groupBy(evidence, ({ page }) => page)];
   return (
     <div className="source" data-side={side}>
