@@ -287,7 +287,7 @@ Choice: React with TypeScript.
 
 ## 6. Requirements specification
 
-Priorities use MoSCoW. Status: done, prototype (works on the pilot corpus), planned.
+Priorities use MoSCoW. Status: done; prototype (works on the pilot corpus); in progress; planned. When only part of a requirement is done, the status names that part.
 
 ### Functional requirements
 
