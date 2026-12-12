@@ -13,28 +13,30 @@ var csvHeader = []string{
 }
 
 func WriteCSV(w io.Writer, reports []Report) error {
-	rows := [][]string{csvHeader}
+	out := csv.NewWriter(w)
+	out.Write(csvHeader)
 	for _, r := range reports {
 		for _, f := range r.Findings {
-			rows = append(rows, []string{
+			out.Write([]string{
 				r.Left, r.Right, f.Category, string(f.Verdict), f.LeftKey, f.RightKey,
 				f.Left, f.Right, f.Detail, PageList(f.LeftPages), PageList(f.RightPages),
 			})
 		}
 		for _, a := range r.LeftOnly {
-			rows = append(rows, []string{
+			out.Write([]string{
 				r.Left, r.Right, "presence", "only_left", a.Key, "",
 				"defined", "not defined", "", PageList(a.Pages), "",
 			})
 		}
 		for _, a := range r.RightOnly {
-			rows = append(rows, []string{
+			out.Write([]string{
 				r.Left, r.Right, "presence", "only_right", "", a.Key,
 				"not defined", "defined", "", "", PageList(a.Pages),
 			})
 		}
 	}
-	return csv.NewWriter(w).WriteAll(rows)
+	out.Flush()
+	return out.Error()
 }
 
 func PageList(pages []int) string {
