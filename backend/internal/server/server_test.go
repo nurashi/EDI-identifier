@@ -56,11 +56,18 @@ func misquoted() extract.Document {
 	return doc
 }
 
+func uncited() extract.Document {
+	doc := timeCodes("LT")
+	doc.Requirements[0].Evidence = nil
+	return doc
+}
+
 var documents = map[string]extract.Document{
 	"local time":     timeCodes("LT"),
 	"zoned time":     timeCodes("CT", "ET"),
 	"new local time": timeCodes("LT", "UT"),
 	"misquoted":      misquoted(),
+	"uncited":        uncited(),
 	"empty":          {Pages: []string{"cover"}},
 }
 
@@ -241,6 +248,7 @@ func TestRejectedImportStoresNothing(t *testing.T) {
 	for pdf, want := range map[string]string{
 		"scan":      "guide layout not recognised",
 		"misquoted": "excerpts not found",
+		"uncited":   "cites no page",
 		"empty":     "no requirements found",
 	} {
 		if body := a.upload(pdf, guideFields("KBX"), http.StatusUnprocessableEntity).Body.String(); !strings.Contains(body, want) {
