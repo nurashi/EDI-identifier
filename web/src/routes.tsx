@@ -1,4 +1,4 @@
-import { isRouteErrorResponse, Link, redirect, useRouteError } from "react-router";
+import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 import type { RouteObject } from "react-router";
 import { Mark } from "./ui/mark";
 import { Comparison, ComparisonProblem, loadComparison } from "./workspace/comparison";
@@ -35,7 +35,12 @@ function Failure() {
 }
 
 export const routes: RouteObject[] = [
-  { path: "/", loader: () => redirect("/workspace") },
+  {
+    path: "/",
+    lazy: async () => ({ Component: (await import("./site/site")).Site }),
+    ErrorBoundary: Failure,
+    HydrateFallback: () => null,
+  },
   {
     id: "workspace",
     Component: Workspace,

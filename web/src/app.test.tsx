@@ -263,3 +263,12 @@ test("the chosen theme is kept for the next visit", async () => {
   expect(localStorage.getItem("edi-theme")).toBe("light");
   expect(screen.getByRole("button", { name: "Switch to the dark theme" })).toBeTruthy();
 });
+
+test("the site explains the product and leads to the workspace", async () => {
+  open("/");
+  expect(
+    await screen.findByRole("heading", { level: 1, name: /Every difference, with the page that proves it/ }),
+  ).toBeTruthy();
+  expect(screen.getAllByRole("link", { name: /Open the workspace/ })[0]!.getAttribute("href")).toBe("/workspace");
+  expect(screen.getByRole("heading", { name: "Seven segments of the comparison" })).toBeTruthy();
+});
