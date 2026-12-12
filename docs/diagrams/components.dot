@@ -18,7 +18,7 @@ digraph components {
   extractor [style="rounded", label="«component»\nExtraction service\nPython, poppler pdftotext\nlayout parsers"];
   store     [shape=cylinder, label="Guide store\nPostgreSQL"];
   files     [shape=cylinder, label="PDF store\nfiles named by SHA-256"];
-  contract  [shape=note, label="openapi.yaml\nguide.schema.json\nreport.schema.json"];
+  contract  [shape=note, label="Contract of the viewer, API and extractor\nopenapi.yaml · guide.schema.json · report.schema.json"];
 
   viewer -> api [label="HTTP / JSON"];
   api -> library; api -> validator [style=dashed];
@@ -27,7 +27,6 @@ digraph components {
   library -> store [label="SQL"];
   library -> files;
   cli -> compare; cli -> evidence;
+  { rank=same; viewer; cli; contract; }
   validator -> compare [style=dashed, label="requirements\nof both partners"];
-  viewer -> contract [style=dotted, arrowhead=none];
-  api -> contract [style=dotted, arrowhead=none];
 }
