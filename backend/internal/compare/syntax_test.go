@@ -156,6 +156,24 @@ func TestDiffSyntax(t *testing.T) {
 			right:   []string{"Only one AT703 or AT701 may be present."},
 			verdict: Same,
 		},
+		"exclusion proves only exclusions": {
+			segment: "B10",
+			left:    []string{"If B1005 is present, then B1007 is required."},
+			right:   []string{"B1001 is required.", "E0105 - Only one of B1001 or B1005 may be present."},
+			verdict: Different,
+			detail: "only in l: If B1005 is present, then B1007 is required; " +
+				"only in r: B1001 is required | E0105 - Only one of B1001 or B1005 may be present",
+		},
+		"exclusion that follows from other rules": {
+			segment: "B10",
+			left:    []string{"E0105 - Only one of B1001 or B1005 may be present."},
+			right: []string{
+				"If B1005 is present, then B1006 is required.",
+				"E0106 - Only one of B1001 or B1006 may be present.",
+			},
+			verdict: Different,
+			detail:  "only in r: If B1005 is present, then B1006 is required | E0106 - Only one of B1001 or B1006 may be present",
+		},
 		"stated by one guide": {
 			segment: "L11",
 			left:    []string{"R0103 - At least one of L1101 or L1103 is required."},

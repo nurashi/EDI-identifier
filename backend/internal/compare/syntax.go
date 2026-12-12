@@ -148,7 +148,7 @@ func (i implication) follows(from []implication) bool {
 			if !containsAll(present, known.given) {
 				continue
 			}
-			if containsAll(i.then, known.then) {
+			if known.proves(i) {
 				return true
 			}
 			if len(known.then) == 1 && !slices.Contains(present, known.then[0]) {
@@ -158,6 +158,13 @@ func (i implication) follows(from []implication) bool {
 		}
 	}
 	return false
+}
+
+func (known implication) proves(i implication) bool {
+	if len(known.then) == 0 {
+		return len(i.then) == 0
+	}
+	return containsAll(i.then, known.then)
 }
 
 func containsAll(set, subset []string) bool {
