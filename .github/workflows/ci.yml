@@ -60,6 +60,7 @@ jobs:
             url=$(jq -r .guide.source.url "$f")
             curl -fsSL --retry 2 --connect-timeout 20 -o "$pdf" "$url" || {
               archived=$(curl -fsS "https://web.archive.org/cdx/search/cdx?url=$url&filter=statuscode:200&fl=timestamp&limit=-1")
+              [ -n "$archived" ] || { echo "::error::$url cannot be downloaded and has no archived copy"; exit 1; }
               curl -fsSL --retry 2 -o "$pdf" "https://web.archive.org/web/${archived}id_/$url"
             }
           done
