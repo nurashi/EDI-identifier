@@ -3,7 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="EDI-identifier reads the X12 implementation guides of two trading partners from their PDFs and shows every rule where they disagree, with the page that states it."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <title>EDI-identifier</title>
+    <script>
+      try {
+        const theme = localStorage.getItem("edi-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
