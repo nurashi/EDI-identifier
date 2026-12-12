@@ -14,15 +14,21 @@ sequenceDiagram
         A-->>W: 200, existing version
     else new PDF
         A->>X: POST /extract
-        alt unreadable PDF or unknown layout
+        alt extraction service not available
+            A-->>W: 502, reason
+        else unreadable PDF or unknown layout
             X-->>A: 422, reason
             A-->>W: 422, reason
         else recognised layout
             X-->>A: page texts and requirements
-            A->>A: find every excerpt on its page
-            A->>F: save the PDF
-            A->>P: add the next version
-            A-->>W: 201, new version
+            A->>A: check the guide and find every excerpt on its page
+            alt an excerpt is not on its page or the guide is inconsistent
+                A-->>W: 422, reason
+            else every excerpt found
+                A->>F: save the PDF
+                A->>P: add the next version
+                A-->>W: 201, new version
+            end
         end
     end
 
