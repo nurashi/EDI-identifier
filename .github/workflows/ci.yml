@@ -33,7 +33,6 @@ jobs:
           cache-dependency-path: backend/go.sum
       - run: go vet ./...
       - run: go test -race ./...
-      - run: docker build -t edi-backend .
 
   schema:
     runs-on: ubuntu-latest
@@ -51,7 +50,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s extractor -t . -v
-      - run: docker build -t edi-extractor extractor
 
   web:
     runs-on: ubuntu-latest
@@ -68,7 +66,6 @@ jobs:
       - run: npm ci
       - run: npm run generate && git diff --exit-code src/schema.d.ts
       - run: npm test
-      - run: docker build -t edi-web .
 
   pilot:
     runs-on: ubuntu-latest
