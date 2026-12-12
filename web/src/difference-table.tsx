@@ -8,6 +8,7 @@ import type { Difference, Value } from "./differences";
 import { FieldDetail } from "./field-detail";
 import { isInOneGuide } from "./fields";
 import type { Field, Segment } from "./fields";
+import { count } from "./wording";
 import { segmentInfo } from "./x12";
 
 const SHOWN_CODES = 8;
@@ -65,8 +66,7 @@ export function DifferenceTable({ segments, left, right }: { segments: Segment[]
         {same.length > 0 && (
           <tbody>
             <SameRow
-              count={same.length}
-              noun="segment"
+              label={count(same.length, "segment")}
               codes={same.map(({ key }) => key.segment)}
               open={showSame}
               onToggle={() => setShowSame(!showSame)}
@@ -79,18 +79,30 @@ export function DifferenceTable({ segments, left, right }: { segments: Segment[]
   );
 }
 
+type Part = { field: Field; name: string };
+
+function sameLabel(parts: Part[]): string {
+  const elements = parts.filter((part) => part.field.key.element).length;
+  const labels = [parts.length > elements && "the whole segment", elements > 0 && count(elements, "element")];
+  return labels.filter(Boolean).join(" and ");
+}
+
 function SegmentRows({ segment: { key, field, elements }, left, right }: { segment: Segment } & Pair) {
   const [showSame, setShowSame] = useState(false);
-  const { name, purpose } = segmentInfo(key.segment);
-  const differing = elements.filter(({ status }) => status !== "agree");
-  const same = elements.filter(({ status }) => status === "agree");
+  const info = segmentInfo(key.segment);
+  const parts: Part[] = [
+    ...(field ? [{ field, name: "Whole segment" }] : []),
+    ...elements.map((element) => ({ field: element, name: element.name })),
+  ];
+  const differing = parts.filter((part) => part.field.status !== "agree");
+  const same = parts.filter((part) => part.field.status === "agree");
 
   return (
     <tbody>
       <tr className="segment">
         <th scope="rowgroup" colSpan={5}>
-          <code>{key.segment}</code> {name}
-          {purpose && <span className="muted"> ({purpose})</span>}
+          <code>{key.segment}</code> {info.name}
+          {info.purpose && <span className="muted"> ({info.purpose})</span>}
           <span className="place">
             position {key.position}
             {key.loops.length > 0 && `, loop ${key.loops.join(" / ")}`}
@@ -98,19 +110,13 @@ function SegmentRows({ segment: { key, field, elements }, left, right }: { segme
           </span>
         </th>
       </tr>
-      {field && field.status !== "agree" && <FieldRows field={field} name="Whole segment" left={left} right={right} />}
-      {differing.map((element) => (
-        <FieldRows key={element.id} field={element} name={element.name} left={left} right={right} />
+      {[...differing, ...(showSame ? same : [])].map((part) => (
+        <FieldRows key={part.field.id} field={part.field} name={part.name} left={left} right={right} />
       ))}
-      {showSame &&
-        same.map((element) => (
-          <FieldRows key={element.id} field={element} name={element.name} left={left} right={right} />
-        ))}
       {same.length > 0 && (
         <SameRow
-          count={same.length}
-          noun="element"
-          codes={same.map((element) => element.key.element)}
+          label={sameLabel(same)}
+          codes={same.map((part) => part.field.key.name)}
           open={showSame}
           onToggle={() => setShowSame(!showSame)}
         />
@@ -119,15 +125,14 @@ function SegmentRows({ segment: { key, field, elements }, left, right }: { segme
   );
 }
 
-type SameRowProps = { count: number; noun: string; codes: string[]; open: boolean; onToggle: () => void };
+type SameRowProps = { label: string; codes: string[]; open: boolean; onToggle: () => void };
 
-function SameRow({ count, noun, codes, open, onToggle }: SameRowProps) {
+function SameRow({ label, codes, open, onToggle }: SameRowProps) {
   return (
     <tr className="same">
       <td colSpan={5}>
         <button type="button" aria-expanded={open} onClick={onToggle}>
-          {open ? "Hide" : "Show"} {count} {noun}
-          {count > 1 && "s"} with the same rules
+          {open ? "Hide" : "Show"} {label} with the same rules
         </button>
         {!open && <code>{[...new Set(codes)].join(" ")}</code>}
       </td>

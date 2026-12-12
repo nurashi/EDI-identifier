@@ -158,6 +158,26 @@ test("a segment that only one partner defines takes one row", async () => {
   ]);
 });
 
+test("a segment with the same rules opens down to its own row", async () => {
+  const usage: Finding = {
+    ...codes,
+    left_key: "0200:K1@170",
+    right_key: "0200:K1@170",
+    category: "usage",
+    verdict: "same",
+    left: "required",
+    right: "required",
+    left_value: { level: "required" },
+    right_value: { level: "required" },
+    detail: undefined,
+  };
+  serve({ ...library, "GET /api/comparison": () => Response.json({ ...report, findings: [usage], left_only: [] }) });
+  open("/compare?left=kbx&right=domtar");
+  await userEvent.click(await screen.findByRole("button", { name: "Show 1 segment with the same rules" }));
+  await userEvent.click(screen.getByRole("button", { name: "Show the whole segment with the same rules" }));
+  expect(screen.getByRole("button", { name: "K1" })).toBeTruthy();
+});
+
 test("two versions of one guide are told apart by their year", async () => {
   const [first, second] = [version("kbx", "KBX"), version("domtar", "KBX")];
   first.guide.revision_date = "2020-11-09";

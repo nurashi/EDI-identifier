@@ -4,6 +4,8 @@ const more = (n: number) => (n === 1 ? "one more rule" : `${n} more rules`);
 
 const places = (n: number) => (n === 1 ? "one place" : `${n} places`);
 
+export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
 export function countBy(fields: Field[]): Record<Status, number> {
   const counts = { differ: 0, review: 0, left: 0, right: 0, agree: 0 };
   for (const { status } of fields) counts[status]++;
