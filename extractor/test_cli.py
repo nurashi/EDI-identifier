@@ -1,10 +1,12 @@
 import hashlib
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from .__main__ import extract
+from .__main__ import extract, main
 
 
 class SourceIdentityTest(unittest.TestCase):
@@ -42,6 +44,28 @@ class SourceIdentityTest(unittest.TestCase):
             self.assertEqual(extract(self.pdf, self.meta), {"guide": self.meta, "requirements": []})
         self.parser.detect.assert_called_once_with(["one"])
         self.parser.parse.assert_called_once_with(["one"])
+
+
+class ErrorMessageTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.pdf = Path(directory.name) / "guide.pdf"
+        self.pdf.write_bytes(b"%PDF-test")
+        self.meta = Path(directory.name) / "guide.json"
+        source = {"sha256": hashlib.sha256(self.pdf.read_bytes()).hexdigest(), "pages": 1}
+        self.meta.write_text(json.dumps({"guide": {"source": source}}))
+
+    def run_extract(self):
+        with patch("sys.argv", ["extractor", "extract", str(self.pdf), "--meta", str(self.meta)]), \
+             patch("sys.stderr", new_callable=io.StringIO) as stderr, \
+             self.assertRaises(SystemExit) as stop:
+            main()
+        return stop.exception.code, stderr.getvalue()
+
+    def test_unknown_layout_names_the_pdf(self):
+        with patch("extractor.layouts.pdf_pages", return_value=["one"]), patch("extractor.layouts.PARSERS", []):
+            self.assertEqual(self.run_extract(), (1, f"extractor: {self.pdf}: guide layout not recognised\n"))
 
 
 if __name__ == "__main__":

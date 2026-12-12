@@ -41,7 +41,7 @@ def main():
         try:
             data = json.dumps(extract(args.pdf, meta), indent=2, ensure_ascii=False) + "\n"
         except ValueError as error:
-            ap.exit(1, f"extractor: {error}\n")
+            ap.exit(1, f"extractor: {args.pdf}: {error}\n")
         if args.out:
             with open(args.out, "w") as f:
                 f.write(data)
