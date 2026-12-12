@@ -104,10 +104,17 @@ func (l *Library) Import(ctx context.Context, meta compare.Meta, pdf []byte) (v 
 	}
 	created, err = l.store.add(ctx, id, guide)
 	if err != nil {
-		return Version{}, false, err
+		return Version{}, false, errors.Join(err, l.discard(context.WithoutCancel(ctx), meta.Source.SHA256))
 	}
 	v, err = l.store.bySHA256(ctx, meta.Source.SHA256)
 	return v, created, err
+}
+
+func (l *Library) discard(ctx context.Context, sha256 string) error {
+	if _, err := l.store.bySHA256(ctx, sha256); !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	return l.files.remove(sha256)
 }
 
 func (l *Library) read(ctx context.Context, meta compare.Meta, pdf []byte) (compare.Guide, error) {

@@ -62,12 +62,19 @@ func uncited() extract.Document {
 	return doc
 }
 
+func unstorable() extract.Document {
+	doc := timeCodes("LT")
+	doc.Requirements[0].Conditions = []compare.Condition{{Kind: "semantic", Text: "local\x00time"}}
+	return doc
+}
+
 var documents = map[string]extract.Document{
 	"local time":     timeCodes("LT"),
 	"zoned time":     timeCodes("CT", "ET"),
 	"new local time": timeCodes("LT", "UT"),
 	"misquoted":      misquoted(),
 	"uncited":        uncited(),
+	"unstorable":     unstorable(),
 	"empty":          {Pages: []string{"cover"}},
 }
 
@@ -290,6 +297,15 @@ func TestRejectedImportStoresNothing(t *testing.T) {
 
 	if all := a.get("/api/guides", http.StatusOK).Body.String(); all != "[]" {
 		t.Fatalf("stored versions = %s", all)
+	}
+}
+
+func TestFailedImportLeavesNoPDF(t *testing.T) {
+	a := newAPI(t)
+	a.upload("unstorable", guideFields("KBX"), http.StatusInternalServerError)
+
+	if left, err := os.ReadDir(a.pdfs); err != nil || len(left) != 0 {
+		t.Fatalf("pdf dir = %v, err = %v", left, err)
 	}
 }
 

@@ -29,6 +29,10 @@ func (f files) stored(sha256 string) (string, error) {
 	return p, nil
 }
 
+func (f files) remove(sha256 string) error {
+	return os.Remove(f.path(sha256))
+}
+
 func (f files) save(sha256 string, pdf []byte) error {
 	tmp, err := os.CreateTemp(f.dir, "upload-*")
 	if err != nil {
