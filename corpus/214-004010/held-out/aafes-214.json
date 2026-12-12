@@ -916,6 +916,58 @@
     },
     {
       "key": {
+        "segment": "L11",
+        "position": "150",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "max_use": 10,
+      "evidence": [
+        {
+          "page": 1,
+          "excerpt": "Not Used 150 L11 Business Instructions and Reference Number O 10",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "segment": "K1",
+        "position": "170",
+        "loop": [
+          "0200"
+        ]
+      },
+      "usage": {
+        "base": "O",
+        "declared": "not_used",
+        "declared_label": "Not Used"
+      },
+      "max_use": 10,
+      "evidence": [
+        {
+          "page": 1,
+          "excerpt": "Not Used 170 K1 Remarks O 10",
+          "supports": [
+            "key",
+            "usage",
+            "max_use"
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
         "segment": "AT8",
         "position": "200",
         "loop": [

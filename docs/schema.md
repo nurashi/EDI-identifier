@@ -45,7 +45,7 @@ Normalized levels: `required`, `recommended`, `optional`, `not_recommended`, `no
 | Domtar `Mandatory` / `Optional` | `required` / `optional` |
 | Domtar element tables, which print no designator | `unknown` |
 | Infor Nexus `GTN Required` / `GTN Optional` | `required` / `optional` |
-| FCA US and AAFES segment `Mandatory` / `Optional` | `required` / `optional` |
+| FCA US and AAFES segment `Mandatory` / `Optional` / `Not Used` | `required` / `optional` / `not_used` |
 | FCA US element user attribute `M` / `Not Used`; blank | `required` / `not_used`; blank: the level of `base` |
 | AAFES segment `Optional (Recommended)`, element `R` | `required`: the guide defines both as required by AAFES |
 | AAFES element `M`; unmarked | `required`; the level of `base` |
@@ -78,7 +78,7 @@ Every requirement has at least one `evidence` entry: the 1-based physical PDF pa
 
 `review` marks a requirement a human must decide on, with the reason.
 
-A requirement that a guide does not mention is not stored.
+A segment or element that a guide lists as not used is stored with `declared: not_used` and the table line as evidence, so that a comparison can tell "this partner does not use it" from "this guide does not mention it". A requirement that a guide does not mention is not stored.
 
 ## Cases the pilot corpus covers
 
