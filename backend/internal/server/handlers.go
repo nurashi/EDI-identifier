@@ -147,6 +147,8 @@ func fail(c *gin.Context, err error) {
 		status, message = http.StatusNotFound, err.Error()
 	} else if errors.Is(err, extract.ErrUnavailable) {
 		status, message = http.StatusBadGateway, "extraction service is not available"
+	} else if errors.Is(err, extract.ErrTooSlow) {
+		status, message = http.StatusGatewayTimeout, err.Error()
 	}
 	if status >= http.StatusInternalServerError {
 		slog.Error("request failed", "path", c.FullPath(), "err", err)

@@ -85,6 +85,10 @@ func fakeExtractor(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
+	if string(pdf) == "slow" {
+		w.WriteHeader(http.StatusGatewayTimeout)
+		return
+	}
 	if !ok {
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		json.NewEncoder(w).Encode(map[string]string{"error": "guide layout not recognised"})
@@ -294,6 +298,7 @@ func TestRejectedImportStoresNothing(t *testing.T) {
 		}
 	}
 	a.upload("crash", guideFields("KBX"), http.StatusBadGateway)
+	a.upload("slow", guideFields("KBX"), http.StatusGatewayTimeout)
 
 	if all := a.get("/api/guides", http.StatusOK).Body.String(); all != "[]" {
 		t.Fatalf("stored versions = %s", all)

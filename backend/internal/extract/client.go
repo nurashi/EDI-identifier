@@ -15,6 +15,8 @@ import (
 
 var ErrUnavailable = errors.New("extraction service is not available")
 
+var ErrTooSlow = errors.New("reading the PDF took too long")
+
 const Timeout = 90 * time.Second
 
 type Document struct {
@@ -67,6 +69,8 @@ func (c *Client) Extract(ctx context.Context, pdf []byte) (Document, error) {
 			return Document{}, fmt.Errorf("%w: %w", ErrUnavailable, err)
 		}
 		return Document{}, &RejectedError{Reason: body.Error}
+	case http.StatusGatewayTimeout:
+		return Document{}, ErrTooSlow
 	default:
 		return Document{}, fmt.Errorf("%w: status %s", ErrUnavailable, resp.Status)
 	}
