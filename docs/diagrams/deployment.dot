@@ -8,9 +8,9 @@ digraph deployment {
   subgraph cluster_host {
     label="«device» Docker host"; fontname="Helvetica"; fontsize=10; style="rounded"; color="#888888";
     web       [label="«container» web\nnginx, built React app\nport 3000"];
-    backend   [label="«container» backend\nGo binary, distroless image\nport 8080"];
+    backend   [label="«container» backend\nGo binary, distroless image\nport 8080 on localhost only"];
     extractor [label="«container» extractor\nPython, poppler\nport 8000, internal"];
-    postgres  [label="«container» postgres\nPostgreSQL 18\nport 5432"];
+    postgres  [label="«container» postgres\nPostgreSQL 18\nport 5432 on localhost only"];
     pdfs      [shape=cylinder, style="", label="«volume» pdfs"];
     pgdata    [shape=cylinder, style="", label="«volume» pgdata"];
   }

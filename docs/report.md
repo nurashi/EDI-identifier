@@ -369,7 +369,7 @@ A guide is one partner's specification of one transaction set and X12 version; e
 
 ![Deployment diagram](diagrams/deployment.svg)
 
-Only the web container has to be reachable by users. The extraction service has no published port, and no component calls an external service (NFR6).
+Users reach only the web container. The API and the database are published on the host's loopback interface for development and tests, the extraction service has no published port, and no component calls an external service (NFR6).
 
 Editable diagram sources are in `docs/diagrams` (Graphviz `*.dot`, Mermaid `*.mmd`) and are exported to SVG.
 
