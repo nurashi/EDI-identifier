@@ -67,30 +67,40 @@ function open(path: string) {
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
 }
 
-const slot = (name: string) => within(screen.getByRole("group", { name }));
-const compareButton = () => screen.getByRole("button", { name: "Show where they disagree" });
+const picker = (name: string) => within(screen.getByRole("group", { name }));
+const compareButton = () => screen.getByRole("button", { name: /Show where they disagree/ });
 
-async function drop(side: string, partner: string) {
-  const file = new File(["%PDF"], "guide.pdf", { type: "application/pdf" });
-  await userEvent.upload(slot(side).getByLabelText(/Drop a PDF guide/), file);
-  await userEvent.type(slot(side).getByLabelText("Whose guide is it?"), partner);
+async function importFile(partner: string) {
+  await userEvent.click(screen.getAllByRole("button", { name: "Import a guide" })[0]!);
+  const dialog = within(screen.getByRole("dialog", { name: "Import a guide" }));
+  await userEvent.upload(
+    dialog.getByLabelText("Guide PDF"),
+    new File(["%PDF"], "guide.pdf", { type: "application/pdf" }),
+  );
+  await userEvent.type(dialog.getByLabelText("Whose guide is it?"), partner);
+  await userEvent.click(dialog.getByRole("button", { name: "Import" }));
+  return dialog;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  delete document.documentElement.dataset.theme;
+  localStorage.clear();
+});
 
-test("two guides added earlier are compared", async () => {
+test("two guides from the library are compared", async () => {
   serve(library);
-  open("/");
+  open("/workspace");
   await screen.findByRole("group", { name: "First partner" });
-  await userEvent.click(slot("First partner").getByRole("radio", { name: /KBX/ }));
+  await userEvent.click(picker("First partner").getByRole("radio", { name: /KBX/ }));
   expect(compareButton()).toHaveProperty("disabled", true);
-  expect(slot("Second partner").getByRole("radio", { name: /KBX/ })).toHaveProperty("disabled", true);
-  await userEvent.click(slot("Second partner").getByRole("radio", { name: /Domtar/ }));
+  expect(picker("Second partner").getByRole("radio", { name: /KBX/ })).toHaveProperty("disabled", true);
+  await userEvent.click(picker("Second partner").getByRole("radio", { name: /Domtar/ }));
   await userEvent.click(compareButton());
   expect(await screen.findByRole("heading", { name: "KBX and Domtar disagree in one place" })).toBeTruthy();
 });
 
-test("a dropped PDF is imported and compared in one step", async () => {
+test("an imported guide is sent with its details and chosen as the first partner", async () => {
   let sent: FormData | undefined;
   serve({
     ...library,
@@ -99,66 +109,91 @@ test("a dropped PDF is imported and compared in one step", async () => {
       return Response.json(stored[0], { status: 201 });
     },
   });
-  open("/");
+  open("/workspace");
   await screen.findByRole("group", { name: "First partner" });
-  await drop("First partner", "KBX");
-  await userEvent.click(slot("Second partner").getByRole("radio", { name: /Domtar/ }));
-  await userEvent.click(compareButton());
-  expect(await screen.findByRole("heading", { name: /disagree in one place/ })).toBeTruthy();
+  await importFile("KBX");
+  expect(await picker("First partner").findByRole("radio", { name: /KBX/, checked: true })).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect([sent?.get("partner"), sent?.get("transaction_set"), sent?.get("version")]).toEqual(["KBX", "214", "004010"]);
+  expect((sent?.get("file") as File).name).toBe("guide.pdf");
 });
 
-test("a guide that cannot be read is explained next to it", async () => {
+test("a PDF that cannot be read is explained in the dialog", async () => {
   serve({
     ...library,
     "POST /api/guides": () => Response.json({ error: "guide layout not recognised" }, { status: 422 }),
   });
-  open("/");
+  open("/workspace");
   await screen.findByRole("group", { name: "First partner" });
-  await drop("First partner", "Logico");
-  await userEvent.click(slot("Second partner").getByRole("radio", { name: /Domtar/ }));
-  await userEvent.click(compareButton());
-  const problem = await slot("First partner").findByRole("alert");
-  expect(problem.textContent).toBe("This guide could not be read: guide layout not recognised.");
+  const dialog = await importFile("Logico");
+  const problem = await dialog.findByRole("alert");
+  expect(problem.textContent).toContain("This PDF could not be read as a guide");
+  expect(problem.textContent).toContain("Guide layout not recognised.");
+});
+
+test("a slow extraction is explained in the dialog", async () => {
+  serve({
+    ...library,
+    "POST /api/guides": () => Response.json({ error: "reading the PDF took too long" }, { status: 504 }),
+  });
+  open("/workspace");
+  await screen.findByRole("group", { name: "First partner" });
+  const dialog = await importFile("Logico");
+  expect((await dialog.findByRole("alert")).textContent).toContain("took longer than 90 seconds");
 });
 
 test("a row shows the codes of both partners and links to the pages that list them", async () => {
   serve(library);
   open("/compare?left=kbx&right=domtar");
-  const row = within((await screen.findByRole("button", { name: "AT707" })).closest("tr")!);
-  expect(row.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-    "Time Code",
-    "Codes",
-    "1 codeLTp. 20",
-    "2 codesCTETp. 14",
-  ]);
+  const row = within((await screen.findByRole("button", { name: /AT707/ })).closest("li")!);
+  expect(row.getByText("1 code")).toBeTruthy();
+  expect(row.getByText("2 codes")).toBeTruthy();
   expect(row.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
     "/api/guides/kbx/pdf#page=20",
     "/api/guides/domtar/pdf#page=14",
   ]);
 });
 
-test("a row opens the text of both guides", async () => {
+test("a chosen row opens the inspector with the codes of each partner and the text of both guides", async () => {
   serve(library);
   open("/compare?left=kbx&right=domtar");
-  await userEvent.click(await screen.findByText("Time Code"));
-  expect(screen.getByText("LT Local Time")).toBeTruthy();
-  expect(screen.getByText("ET Eastern Time")).toBeTruthy();
+  await userEvent.click(await screen.findByRole("button", { name: /AT707/ }));
+  const inspector = within(screen.getByRole("complementary", { name: "AT707 in both guides" }));
+  expect(inspector.getByText("Only KBX").closest("div")!.textContent).toContain("LT");
+  expect(inspector.getByText("Only Domtar").closest("div")!.textContent).toContain("CTET");
+  expect(inspector.getByText("LT Local Time")).toBeTruthy();
+  expect(inspector.getByText("ET Eastern Time")).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("complementary", { name: "AT707 in both guides" })).toBeNull();
 });
 
-test("a segment that only one partner defines takes one row", async () => {
+test("j and k move through the elements", async () => {
   serve(library);
   open("/compare?left=kbx&right=domtar");
-  const row = within((await screen.findByRole("button", { name: "K1" })).closest("tr")!);
-  expect(row.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-    "Remarks",
-    "Presence",
-    "definedp. 5",
-    "not in this guide",
-  ]);
+  await screen.findByRole("button", { name: /AT707/ });
+  await userEvent.keyboard("j");
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
+  await userEvent.keyboard("j");
+  const inspector = within(screen.getByRole("complementary", { name: "K1 in both guides" }));
+  expect(inspector.getByText(/Only KBX defines this segment/)).toBeTruthy();
+  await userEvent.keyboard("k");
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
 });
 
-test("a segment with the same rules opens down to its own row", async () => {
+test("the search narrows the list and offers a way back when nothing matches", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  await screen.findByRole("button", { name: /AT707/ });
+  await userEvent.type(screen.getByRole("searchbox", { name: "Search elements" }), "remarks");
+  expect(screen.queryByRole("button", { name: /AT707/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "K1 Remarks" })).toBeTruthy();
+  await userEvent.type(screen.getByRole("searchbox", { name: "Search elements" }), " zzz");
+  expect(screen.getByText("No element matches “remarks zzz”")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
+  expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
+});
+
+test("a segment with the same rules opens down to its rows", async () => {
   const usage: Finding = {
     ...codes,
     left_key: "0200:K1@170",
@@ -174,8 +209,16 @@ test("a segment with the same rules opens down to its own row", async () => {
   serve({ ...library, "GET /api/comparison": () => Response.json({ ...report, findings: [usage], left_only: [] }) });
   open("/compare?left=kbx&right=domtar");
   await userEvent.click(await screen.findByRole("button", { name: "Show 1 segment with the same rules" }));
-  await userEvent.click(screen.getByRole("button", { name: "Show the whole segment with the same rules" }));
-  expect(screen.getByRole("button", { name: "K1" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "K1 Whole segment" })).toBeTruthy();
+});
+
+test("the segment map jumps to a segment and opens its first difference", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  const map = within(await screen.findByRole("navigation", { name: "Segments of the transaction set" }));
+  expect(map.getByText("Loop 0200")).toBeTruthy();
+  await userEvent.click(map.getByRole("button", { name: /^AT7 Shipment Status Details, 1 differ/ }));
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
 });
 
 test("two versions of one guide are told apart by their year", async () => {
@@ -184,26 +227,39 @@ test("two versions of one guide are told apart by their year", async () => {
   second.guide.revision_date = "2022-09-13";
   serve({ ...library, "GET /api/guides": () => Response.json([first, second]) });
   open("/compare?left=kbx&right=domtar");
-  expect(
-    await screen.findByRole("heading", { name: "KBX 2020 and KBX 2022 disagree in one place" }),
-  ).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "KBX 2020 and KBX 2022 disagree in one place" })).toBeTruthy();
 });
 
 test("a revision that only adds rules says so", async () => {
-  serve({
-    ...library,
-    "GET /api/comparison": () => Response.json({ ...report, findings: [] }),
-  });
+  serve({ ...library, "GET /api/comparison": () => Response.json({ ...report, findings: [] }) });
   open("/compare?left=kbx&right=domtar");
   expect(await screen.findByRole("heading", { name: "KBX sets one more rule than Domtar" })).toBeTruthy();
 });
 
 test("an unknown guide gives a reason and a way back", async () => {
-  serve({
-    ...library,
-    "GET /api/comparison": () => Response.json({ error: "guide not found" }, { status: 404 }),
-  });
+  serve({ ...library, "GET /api/comparison": () => Response.json({ error: "guide not found" }, { status: 404 }) });
   open("/compare?left=a&right=b");
   expect(await screen.findByText("Reason: guide not found.")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Choose two guides" })).toBeTruthy();
+});
+
+test("the command palette opens a comparison", async () => {
+  serve(library);
+  open("/workspace");
+  await screen.findByRole("group", { name: "First partner" });
+  await userEvent.keyboard("{Control>}k{/Control}");
+  const palette = within(screen.getByRole("dialog", { name: "Command palette" }));
+  await userEvent.type(palette.getByRole("combobox"), "domtar");
+  expect(palette.getAllByRole("option")[0]!.textContent).toBe("KBX v1 ↔ Domtar v1");
+  await userEvent.keyboard("{Enter}");
+  expect(await screen.findByRole("heading", { name: "KBX and Domtar disagree in one place" })).toBeTruthy();
+});
+
+test("the chosen theme is kept for the next visit", async () => {
+  serve(library);
+  open("/workspace");
+  await userEvent.click(await screen.findByRole("button", { name: "Switch to the light theme" }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  expect(localStorage.getItem("edi-theme")).toBe("light");
+  expect(screen.getByRole("button", { name: "Switch to the dark theme" })).toBeTruthy();
 });
