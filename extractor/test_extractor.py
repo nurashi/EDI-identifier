@@ -104,13 +104,24 @@ class ECSTest(unittest.TestCase):
         self.assertEqual(reqs["0200/0205:AT7/AT705"]["usage"]["declared"], "required")
         self.assertNotIn("codes", reqs["0200/0205:AT7/AT705"])
 
-    def test_usage_label_wrapped_to_the_next_line(self):
-        wrapped = ECS_SEGMENT.replace("X       ID         2/2              Used\n                        Code List", "X       ID         2/2              Not\n                                                       recommended\n                        Code List")
+    def wrap_at703_usage(self, below):
+        wrapped = ECS_SEGMENT.replace("X       ID         2/2              Used\n", f"X       ID         2/2              Not\n{below}\n")
         self.assertNotEqual(wrapped, ECS_SEGMENT)
-        reqs = by_key(ecs.parse([ECS_LOOP, wrapped]))
+        return by_key(ecs.parse([ECS_LOOP, wrapped]))
+
+    def test_usage_label_wrapped_to_the_next_line(self):
+        reqs = self.wrap_at703_usage(" " * 102 + "recommended")
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"], {"base": "X", "declared": "not_recommended", "declared_label": "Not recommended"})
         self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"]["values"], ["AA", "AB"])
         self.assertEqual(reqs["0200/0205:AT7/AT701"]["codes"], {"mode": "all_standard", "standard_total": 42})
+
+    def test_wrapped_usage_label_shares_its_line_with_the_name(self):
+        reqs = self.wrap_at703_usage(" " * 24 + "Code" + " " * 79 + "used")
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared_label"], "Not used")
+
+    def test_word_outside_the_usage_column_does_not_finish_the_label(self):
+        reqs = self.wrap_at703_usage(" " * 24 + "Description: codes that may be used")
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared"], "unknown")
 
     def test_loop_repeat_cites_its_page(self):
         repeats = """
