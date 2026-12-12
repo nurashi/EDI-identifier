@@ -43,7 +43,7 @@ func names(list string) []string {
 }
 
 func required(groups []string) []implication {
-	return each(nil, names(groups[0]))
+	return demand(nil, groups[0])
 }
 
 func atLeastOne(groups []string) []implication {
@@ -75,14 +75,18 @@ func paired(groups []string) []implication {
 }
 
 func conditional(groups []string) []implication {
-	return each(names(groups[0]), names(groups[1]))
+	return demand(names(groups[0]), groups[1])
 }
 
 func listConditional(groups []string) []implication {
 	return []implication{{given: names(groups[0]), then: names(groups[1])}}
 }
 
-func each(given, then []string) []implication {
+func demand(given []string, list string) []implication {
+	then := names(list)
+	if strings.Contains(list, " or ") {
+		return []implication{{given: given, then: then}}
+	}
 	out := make([]implication, len(then))
 	for i, name := range then {
 		out[i] = implication{given: given, then: []string{name}}

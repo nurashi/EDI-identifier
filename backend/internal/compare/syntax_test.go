@@ -58,6 +58,28 @@ func TestDiffSyntax(t *testing.T) {
 			verdict: Different,
 			detail:  "only in l: If MS101 is present, then at least one of MS102 or MS103 is required",
 		},
+		"either of two written with or": {
+			left:    []string{"R0103 - At least one of L1101 or L1103 is required."},
+			right:   []string{"L1101 or L1103 is required."},
+			verdict: Same,
+		},
+		"one of two after a condition written with or": {
+			left:    []string{"L010203 - If MS101 is present, then at least one of MS102 or MS103 is required."},
+			right:   []string{"If MS101 is present, then MS102 or MS103 is required."},
+			verdict: Same,
+		},
+		"each of a list written with and": {
+			left:    []string{"AT801, AT802, AT803, AT804 are required."},
+			right:   []string{"AT801, AT802 and AT803 are required."},
+			verdict: Different,
+			detail:  "only in l: AT801, AT802, AT803, AT804 are required",
+		},
+		"either of two is weaker than one of them": {
+			left:    []string{"L1101 is required."},
+			right:   []string{"R0103 - At least one of L1101 or L1103 is required."},
+			verdict: Different,
+			detail:  "only in l: L1101 is required",
+		},
 		"exclusion in another order": {
 			left:    []string{"E0103 - Only one of AT701 or AT703 may be present."},
 			right:   []string{"Only one AT703 or AT701 may be present."},
