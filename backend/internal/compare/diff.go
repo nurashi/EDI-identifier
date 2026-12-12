@@ -333,12 +333,16 @@ func conditionSet(conditions []Condition) []string {
 }
 
 func conditionText(conditions []Condition) string {
-	if len(conditions) == 0 {
-		return "not stated"
-	}
 	parts := make([]string, len(conditions))
 	for i, c := range conditions {
 		parts[i] = "[" + c.Kind + "] " + c.Text
 	}
-	return strings.Join(parts, " | ")
+	return listed(parts)
+}
+
+func listed(texts []string) string {
+	if len(texts) == 0 {
+		return "not stated"
+	}
+	return strings.Join(texts, " | ")
 }

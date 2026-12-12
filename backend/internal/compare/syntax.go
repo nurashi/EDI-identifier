@@ -28,38 +28,44 @@ var (
 
 var sentences = []struct {
 	pattern *regexp.Regexp
-	read    func(first, second []string) []implication
+	read    func(groups []string) []implication
 }{
-	{regexp.MustCompile(`^(` + elements + `) (?:is|are) required$`), eachRequired},
-	{regexp.MustCompile(`^At least one of (` + elements + `) is required$`), anyRequired},
+	{regexp.MustCompile(`^(` + elements + `) (?:is|are) required$`), required},
+	{regexp.MustCompile(`^At least one of (` + elements + `) is required$`), atLeastOne},
 	{regexp.MustCompile(`^Only one (?:of )?(` + elements + `) may be present$`), exclusive},
 	{regexp.MustCompile(`^If either (` + elements + `) (?:is|are) present,? then the others? (?:is|are) required$`), paired},
 	{regexp.MustCompile(`^If (` + element + `) is present,? then (` + elements + `) (?:is|are) required$`), conditional},
 	{regexp.MustCompile(`^If (` + element + `) is present,? then at least one of (` + elements + `) is required$`), listConditional},
 }
 
-func eachRequired(names, _ []string) []implication {
-	return conditional(nil, names)
+func names(list string) []string {
+	return elementNames.FindAllString(list, -1)
 }
 
-func anyRequired(names, _ []string) []implication {
-	return listConditional(nil, names)
+func required(groups []string) []implication {
+	return each(nil, names(groups[0]))
 }
 
-func exclusive(names, _ []string) []implication {
+func atLeastOne(groups []string) []implication {
+	return []implication{{then: names(groups[0])}}
+}
+
+func exclusive(groups []string) []implication {
+	all := names(groups[0])
 	var out []implication
-	for i, a := range names {
-		for _, b := range names[i+1:] {
+	for i, a := range all {
+		for _, b := range all[i+1:] {
 			out = append(out, implication{given: []string{a, b}})
 		}
 	}
 	return out
 }
 
-func paired(names, _ []string) []implication {
+func paired(groups []string) []implication {
+	all := names(groups[0])
 	var out []implication
-	for _, a := range names {
-		for _, b := range names {
+	for _, a := range all {
+		for _, b := range all {
 			if a != b {
 				out = append(out, implication{given: []string{a}, then: []string{b}})
 			}
@@ -68,27 +74,27 @@ func paired(names, _ []string) []implication {
 	return out
 }
 
-func conditional(given, names []string) []implication {
-	out := make([]implication, len(names))
-	for i, name := range names {
+func conditional(groups []string) []implication {
+	return each(names(groups[0]), names(groups[1]))
+}
+
+func listConditional(groups []string) []implication {
+	return []implication{{given: names(groups[0]), then: names(groups[1])}}
+}
+
+func each(given, then []string) []implication {
+	out := make([]implication, len(then))
+	for i, name := range then {
 		out[i] = implication{given: given, then: []string{name}}
 	}
 	return out
-}
-
-func listConditional(given, names []string) []implication {
-	return []implication{{given: given, then: names}}
 }
 
 func readRule(text string) (syntaxRule, bool) {
 	text = strings.TrimSuffix(ruleCode.ReplaceAllString(squash(text), ""), ".")
 	for _, s := range sentences {
 		if m := s.pattern.FindStringSubmatch(text); m != nil {
-			var lists [2][]string
-			for i, group := range m[1:] {
-				lists[i] = elementNames.FindAllString(group, -1)
-			}
-			return syntaxRule{text: text, implications: s.read(lists[0], lists[1])}, true
+			return syntaxRule{text: text, implications: s.read(m[1:])}, true
 		}
 	}
 	return syntaxRule{}, false
@@ -151,14 +157,11 @@ func notImplied(rules, by []syntaxRule) []string {
 }
 
 func ruleText(rules []syntaxRule) string {
-	if len(rules) == 0 {
-		return "not stated"
-	}
 	texts := make([]string, len(rules))
 	for i, r := range rules {
 		texts[i] = r.text
 	}
-	return strings.Join(texts, " | ")
+	return listed(texts)
 }
 
 func diffSyntax(f Finding, lid, rid string, p Pair) (Finding, bool) {
