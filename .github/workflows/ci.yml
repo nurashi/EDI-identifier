@@ -108,6 +108,9 @@ jobs:
         run: |
           docker compose up -d --build --wait
           tests/system.sh http://localhost:3000 pdfs
+      - name: Keep the container logs
+        if: failure()
+        run: docker compose logs --no-color > compose.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -121,3 +124,4 @@ jobs:
             extraction.txt
             extracted/
             evaluation/
+            compose.log
