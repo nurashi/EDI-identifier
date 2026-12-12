@@ -6,6 +6,7 @@ import type { Guide } from "./comparison-page";
 import { differencesOf, isEmpty } from "./differences";
 import type { Difference, Value } from "./differences";
 import { FieldDetail } from "./field-detail";
+import { isInOneGuide } from "./fields";
 import type { Field, Segment } from "./fields";
 import { segmentInfo } from "./x12";
 
@@ -13,8 +14,6 @@ const SHOWN_CODES = 8;
 const SHOWN_RULES = 3;
 
 type Pair = { left: Guide; right: Guide };
-
-const isInOneGuide = ({ field }: Segment) => field?.findings.length === 0;
 
 const isSame = ({ field, elements }: Segment) =>
   elements.every(({ status }) => status === "agree") && (!field || field.status === "agree");

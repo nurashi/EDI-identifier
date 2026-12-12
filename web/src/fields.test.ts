@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Finding, Report } from "./api";
-import { segmentsOf } from "./fields";
+import { fieldsOf, segmentsOf } from "./fields";
 
 const key = "0200:AT8@200";
 
@@ -38,4 +38,16 @@ test("a field with rules from each side differs", () => {
   const codes = finding({ category: "codes", stated_by: "right" });
   expect(statusOf([usage, codes])).toBe("differ");
   expect(statusOf([finding({ category: "repetition", stated_by: "both" })])).toBe("differ");
+});
+
+test("a segment that only one guide has counts as one row with its elements", () => {
+  const absent = (key: string) => ({ key, pages: [5], evidence: [{ page: 5, excerpt: key }] });
+  const report: Report = {
+    left: "kbx",
+    right: "domtar",
+    findings: [],
+    left_only: [absent("0200:K1@170"), absent("0200:K1@170/K101"), absent("0200:K1@170/K102")],
+    right_only: [],
+  };
+  expect(fieldsOf(segmentsOf(report)).map(({ key }) => key.name)).toEqual(["K1"]);
 });

@@ -96,6 +96,12 @@ export function segmentsOf(report: Report): Segment[] {
   return rows.sort((a, b) => a.key.position.localeCompare(b.key.position));
 }
 
+export const isInOneGuide = ({ field }: Segment) => field?.findings.length === 0;
+
 export function fieldsOf(segments: Segment[]): Field[] {
-  return segments.flatMap(({ field, elements }) => (field ? [field, ...elements] : elements));
+  return segments.flatMap((segment) => {
+    const { field, elements } = segment;
+    if (field && isInOneGuide(segment)) return [field];
+    return field ? [field, ...elements] : elements;
+  });
 }
