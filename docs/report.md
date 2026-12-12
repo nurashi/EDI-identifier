@@ -300,7 +300,7 @@ Table: Functional requirements
 | FR3 | Let a reviewer confirm or correct extracted requirements, saved as a new guide version | Should | A corrected value is stored with reviewer and time; the previous version stays readable | Planned |
 | FR4 | Store guides with partner, transaction set, X12 version, revision, source URL and SHA-256 | Must | Importing the same PDF twice creates no new version; a new revision does | Done |
 | FR5 | Align the requirements of two guides by segment, position, loop, element and qualifier | Must | Definitions split by qualifier align with an undivided definition when their codes intersect; unit tests pass | Done |
-| FR6 | Classify each aligned pair in usage, codes, repetition and conditions as same, different, stated by one side, or needs review | Must | The known cases of the pilot corpus give the expected verdicts in tests | Done |
+| FR6 | Classify each aligned pair in usage, codes, repetition, syntax rules and conditions as same, different, stated by one side, or needs review | Must | The known cases of the pilot corpus give the expected verdicts in tests | Done |
 | FR7 | Show both source pages and excerpts for every finding | Must | No finding without pages on both sides | Done |
 | FR8 | List requirements defined in one guide only | Must | Matches the alignment result | Done |
 | FR9 | Export the comparison report as JSON and CSV | Must | JSON validates against a report schema; CSV opens in a spreadsheet | Done |
