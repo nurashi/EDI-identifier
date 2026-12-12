@@ -72,7 +72,7 @@ The whole system needs only Docker:
 docker compose up --build
 ```
 
-Open http://localhost:3000 and choose a guide for each of the two partners: a PDF or a guide added earlier. The guide PDFs are not stored here; download them from the URLs in `corpus/214-004010/guides/*.json` into `pdfs/<guide id>.pdf`. With the system running, `tests/system.sh http://localhost:3000 pdfs` checks it on the pilot guides.
+Open http://localhost:3000 and choose a guide for each of the two partners: a PDF or a guide added earlier. The guide PDFs are not stored here; download them from the URLs in `corpus/214-004010/guides/*.json` into `pdfs/<guide id>.pdf`. With the system running, `tests/system.sh http://localhost:3000 pdfs` checks it on the pilot guides; the script needs `curl`, `jq` and `sha256sum`.
 
 Tests and command-line tools need Go (version in `backend/go.mod`), Python 3.12, poppler (`pdftotext`) and Node.js 24:
 
