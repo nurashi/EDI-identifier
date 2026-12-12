@@ -1,6 +1,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,6 +41,10 @@ def main():
             meta = json.load(f)["guide"]
         try:
             data = json.dumps(extract(args.pdf, meta), indent=2, ensure_ascii=False) + "\n"
+        except subprocess.TimeoutExpired:
+            ap.exit(1, f"extractor: {args.pdf}: pdftotext took too long\n")
+        except subprocess.SubprocessError:
+            ap.exit(1, f"extractor: {args.pdf}: not a readable PDF\n")
         except ValueError as error:
             ap.exit(1, f"extractor: {args.pdf}: {error}\n")
         if args.out:

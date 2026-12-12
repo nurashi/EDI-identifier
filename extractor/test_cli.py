@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,6 +67,15 @@ class ErrorMessageTest(unittest.TestCase):
     def test_unknown_layout_names_the_pdf(self):
         with patch("extractor.layouts.pdf_pages", return_value=["one"]), patch("extractor.layouts.PARSERS", []):
             self.assertEqual(self.run_extract(), (1, f"extractor: {self.pdf}: guide layout not recognised\n"))
+
+    def test_pdftotext_failures_have_no_traceback(self):
+        failures = {
+            "pdftotext took too long": subprocess.TimeoutExpired("pdftotext", 60),
+            "not a readable PDF": subprocess.CalledProcessError(1, "pdftotext"),
+        }
+        for message, failure in failures.items():
+            with self.subTest(message), patch("extractor.layouts.pdf_pages", side_effect=failure):
+                self.assertEqual(self.run_extract(), (1, f"extractor: {self.pdf}: {message}\n"))
 
 
 if __name__ == "__main__":
