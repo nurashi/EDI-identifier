@@ -28,8 +28,6 @@ type Finding struct {
 	Verdict       Verdict    `json:"verdict"`
 	Left          string     `json:"left"`
 	Right         string     `json:"right"`
-	LeftCodes     []string   `json:"left_codes,omitempty"`
-	RightCodes    []string   `json:"right_codes,omitempty"`
 	LeftValue     Value      `json:"left_value"`
 	RightValue    Value      `json:"right_value"`
 	StatedBy      string     `json:"stated_by,omitempty"`
@@ -191,7 +189,6 @@ func diffCodes(f Finding, l, r Guide, p Pair) (Finding, bool) {
 	}
 	lc, rc := resolveCodes(l, p.Left), resolveCodes(r, p.Right)
 	f.Left, f.Right = lc.text, rc.text
-	f.LeftCodes, f.RightCodes = lc.values, rc.values
 	lid, rid := l.Meta.ID, r.Meta.ID
 	switch {
 	case !lc.stated && !rc.stated:

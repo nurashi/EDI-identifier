@@ -262,7 +262,7 @@ func TestComparison(t *testing.T) {
 			codes = f
 		}
 	}
-	if codes.Verdict != compare.Different || codes.Left != "LT" || codes.Right != "CT, ET" || len(codes.RightCodes) != 2 || len(codes.LeftEvidence) != 1 {
+	if codes.Verdict != compare.Different || codes.Left != "LT" || codes.Right != "CT, ET" || len(codes.RightValue.Codes) != 2 || len(codes.LeftEvidence) != 1 {
 		t.Fatalf("codes finding = %+v", codes)
 	}
 

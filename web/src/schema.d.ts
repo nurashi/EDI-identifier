@@ -298,8 +298,6 @@ export interface components {
             verdict: "same" | "different" | "one_side" | "review";
             left: string;
             right: string;
-            left_codes?: components["schemas"]["code_list"];
-            right_codes?: components["schemas"]["code_list"];
             left_value: components["schemas"]["value"];
             right_value: components["schemas"]["value"];
             /** @enum {unknown} */

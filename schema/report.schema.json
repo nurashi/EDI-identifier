@@ -31,8 +31,6 @@
         "verdict": { "enum": ["same", "different", "one_side", "review"] },
         "left": { "type": "string" },
         "right": { "type": "string" },
-        "left_codes": { "$ref": "#/$defs/code_list" },
-        "right_codes": { "$ref": "#/$defs/code_list" },
         "left_value": { "$ref": "#/$defs/value" },
         "right_value": { "$ref": "#/$defs/value" },
         "stated_by": { "enum": ["left", "right", "both"] },
