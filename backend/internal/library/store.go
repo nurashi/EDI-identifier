@@ -90,7 +90,7 @@ func (s store) add(ctx context.Context, guideID string, g compare.Guide) (create
 		_, err := tx.Exec(ctx, `
 			INSERT INTO guides (id, partner, partner_role, transaction_set, x12_version)
 			VALUES ($1, $2, $3, $4, $5)
-			ON CONFLICT (id) DO UPDATE SET partner_role = EXCLUDED.partner_role`,
+			ON CONFLICT (id) DO UPDATE SET partner = EXCLUDED.partner, partner_role = EXCLUDED.partner_role`,
 			guideID, g.Meta.Partner, g.Meta.PartnerRole, g.Meta.TransactionSet, g.Meta.Version)
 		if err != nil {
 			return err

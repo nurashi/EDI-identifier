@@ -191,6 +191,22 @@ func TestImportKeepsOneVersionPerPDF(t *testing.T) {
 	}
 }
 
+func TestNewVersionRenamesThePartner(t *testing.T) {
+	a := newAPI(t)
+	a.imported("local time", "ACME Inc", http.StatusCreated)
+	fields := guideFields("Acme, Inc.")
+	fields["partner_role"] = "3pl"
+	next := decode[library.Version](t, a.upload("new local time", fields, http.StatusCreated))
+	if next.Guide.Partner != "Acme, Inc." || next.Number != 2 {
+		t.Fatalf("new version = %+v", next)
+	}
+	for _, v := range decode[[]library.Version](t, a.get("/api/guides", http.StatusOK)) {
+		if v.Guide.Partner != "Acme, Inc." || v.Guide.PartnerRole != "3pl" {
+			t.Errorf("version %d = %+v", v.Number, v.Guide)
+		}
+	}
+}
+
 func TestStoredGuideAndPDF(t *testing.T) {
 	a := newAPI(t)
 	id := a.imported("local time", "KBX", http.StatusCreated).Guide.ID
