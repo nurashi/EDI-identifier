@@ -1,6 +1,6 @@
 # Requirement schema v0
 
-The schema is the contract between the parts of the toolkit: the extractor writes it, the backend stores and compares it, and the viewer shows it next to the source page.
+The schema is the contract between the parts of the system: the extractor writes it, the backend stores and compares it, and the viewer shows it next to the source page.
 
 - `schema/guide.schema.json`: one normalized implementation guide.
 - `corpus/214-004010/guides/`: the pilot corpus, three 214/004010 guides normalized by hand. Every value cites a page of the source PDF.
@@ -8,7 +8,7 @@ The schema is the contract between the parts of the toolkit: the extractor write
 
 ## Guide
 
-One JSON file per guide. `guide` holds the document identity: partner, partner role, transaction set, X12 version, transport modes, revision, and the source URL with the SHA-256 of the exact PDF that was read. The PDFs themselves are not stored in the repository.
+One JSON file per guide. `guide` holds the document identity: partner, partner role, transaction set, X12 version, transport modes, revision, and the source: the SHA-256 of the exact PDF that was read and its URL when the guide is public. The PDFs themselves are not stored in the repository.
 
 `revision_date` is the latest dated entry of the guide's change log; without a change log, the date printed in the page header. `revision` keeps the version label or the other dates the document prints, because the three guides date themselves inconsistently.
 
