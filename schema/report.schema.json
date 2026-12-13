@@ -27,7 +27,7 @@
         "left_key": { "type": "string" },
         "right_key": { "type": "string" },
         "alignment": { "enum": ["exact", "qualifier"] },
-        "category": { "enum": ["usage", "codes", "repetition", "condition"] },
+        "category": { "enum": ["usage", "codes", "repetition", "syntax", "condition"] },
         "verdict": { "enum": ["same", "different", "one_side", "review"] },
         "left": { "type": "string" },
         "right": { "type": "string" },

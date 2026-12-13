@@ -68,7 +68,7 @@ func TestDiff(t *testing.T) {
 		"0200:AT7@140/AT707 usage same",
 		"0200:AT7@140/AT707 codes different",
 		"0200:MS1@143 usage one_side",
-		"0200:MS1@143 condition one_side",
+		"0200:MS1@143 syntax one_side",
 	}
 	if got := summary(rep.Findings); !slices.Equal(got, want) {
 		t.Fatalf("findings = %q, want %q", got, want)

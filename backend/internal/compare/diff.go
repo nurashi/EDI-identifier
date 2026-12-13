@@ -17,7 +17,7 @@ const (
 
 var (
 	Verdicts       = []Verdict{Same, Different, OneSide, NeedsReview}
-	DiffCategories = []string{"usage", "codes", "repetition", "condition"}
+	DiffCategories = []string{"usage", "codes", "repetition", "syntax", "condition"}
 )
 
 type Finding struct {
@@ -62,11 +62,13 @@ func Diff(l, r Guide, rule Rule) Report {
 			LeftEvidence:  p.Left.Evidence,
 			RightEvidence: p.Right.Evidence,
 		}
+		lc, rc := readConditions(p.Left), readConditions(p.Right)
 		checks := []func() (Finding, bool){
 			func() (Finding, bool) { return diffUsage(base, l.Meta.ID, r.Meta.ID, p) },
 			func() (Finding, bool) { return diffCodes(base, l, r, p) },
 			func() (Finding, bool) { return diffRepetition(base, l.Meta.ID, r.Meta.ID, p) },
-			func() (Finding, bool) { return diffConditions(base, l.Meta.ID, r.Meta.ID, p) },
+			func() (Finding, bool) { return diffSyntax(base, l.Meta.ID, r.Meta.ID, lc, rc) },
+			func() (Finding, bool) { return diffConditions(base, l.Meta.ID, r.Meta.ID, lc, rc) },
 		}
 		for _, check := range checks {
 			if f, ok := check(); ok {
@@ -233,12 +235,16 @@ func setDetail(lid, rid string, l, r []string) string {
 			onlyR = append(onlyR, v)
 		}
 	}
+	return onlyIn(lid, rid, codeList(onlyL), codeList(onlyR))
+}
+
+func onlyIn(lid, rid, l, r string) string {
 	var parts []string
-	if len(onlyL) > 0 {
-		parts = append(parts, "only in "+lid+": "+codeList(onlyL))
+	if l != "" {
+		parts = append(parts, "only in "+lid+": "+l)
 	}
-	if len(onlyR) > 0 {
-		parts = append(parts, "only in "+rid+": "+codeList(onlyR))
+	if r != "" {
+		parts = append(parts, "only in "+rid+": "+r)
 	}
 	return strings.Join(parts, "; ")
 }
@@ -297,13 +303,17 @@ func repetitionText(r Requirement) string {
 	return strings.Join(parts, "; ")
 }
 
-func diffConditions(f Finding, lid, rid string, p Pair) (Finding, bool) {
+func diffConditions(f Finding, lid, rid string, lc, rc reading) (Finding, bool) {
 	f.Category = "condition"
-	l, r := conditionSet(p.Left), conditionSet(p.Right)
-	f.Left, f.Right = conditionText(p.Left), conditionText(p.Right)
+	l, r := conditionSet(lc.notes), conditionSet(rc.notes)
+	f.Left, f.Right = conditionText(lc.notes), conditionText(rc.notes)
 	switch {
 	case len(l) == 0 && len(r) == 0:
 		return f, false
+	case len(l) == 0 && len(lc.rules) > 0 && rc.unparsed():
+		f.Verdict, f.Detail = NeedsReview, unparsedIn(rid)
+	case len(r) == 0 && len(rc.rules) > 0 && lc.unparsed():
+		f.Verdict, f.Detail = NeedsReview, unparsedIn(lid)
 	case len(l) == 0:
 		f.Verdict, f.Detail = OneSide, notStatedIn(lid)
 	case len(r) == 0:
@@ -316,22 +326,26 @@ func diffConditions(f Finding, lid, rid string, p Pair) (Finding, bool) {
 	return f, true
 }
 
-func conditionSet(r Requirement) []string {
-	out := make([]string, 0, len(r.Conditions))
-	for _, c := range r.Conditions {
-		out = append(out, c.Kind+": "+strings.ToLower(squash(c.Text)))
+func conditionSet(conditions []Condition) []string {
+	out := make([]string, len(conditions))
+	for i, c := range conditions {
+		out[i] = c.Kind + ": " + strings.ToLower(squash(c.Text))
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
 }
 
-func conditionText(r Requirement) string {
-	if len(r.Conditions) == 0 {
-		return "not stated"
-	}
-	parts := make([]string, len(r.Conditions))
-	for i, c := range r.Conditions {
+func conditionText(conditions []Condition) string {
+	parts := make([]string, len(conditions))
+	for i, c := range conditions {
 		parts[i] = "[" + c.Kind + "] " + c.Text
 	}
-	return strings.Join(parts, " | ")
+	return listed(parts)
+}
+
+func listed(texts []string) string {
+	if len(texts) == 0 {
+		return "not stated"
+	}
+	return strings.Join(texts, " | ")
 }
