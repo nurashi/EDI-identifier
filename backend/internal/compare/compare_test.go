@@ -1,6 +1,7 @@
 package compare
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -92,6 +93,30 @@ func TestCheckEvidence(t *testing.T) {
 	misses := CheckEvidence(g, pages)
 	if len(misses) != 1 || misses[0].Fragment != "LT Local Time" || !slices.Equal(misses[0].FoundOn, []int{1}) {
 		t.Fatalf("misses = %+v", misses)
+	}
+}
+
+func TestValidate(t *testing.T) {
+	cited := req("AT7", "140", "", nil, nil)
+	uncited := cited
+	uncited.Evidence = nil
+	beyond := req("AT7", "140", "AT701", nil, nil)
+	beyond.Evidence[0].Page = 3
+	for name, c := range map[string]struct {
+		pages int
+		rs    []Requirement
+		want  string
+	}{
+		"consistent": {2, []Requirement{cited}, ""},
+		"no pages":   {0, []Requirement{cited}, "AT7@140 cites page 1 of 0"},
+		"no excerpt": {2, []Requirement{uncited}, "AT7@140 cites no page"},
+		"past end":   {2, []Requirement{cited, beyond}, "AT7@140/AT701 cites page 3 of 2"},
+		"duplicate":  {2, []Requirement{cited, cited}, "duplicate key AT7@140"},
+	} {
+		err := Guide{Meta: Meta{Source: Source{Pages: c.pages}}, Requirements: c.rs}.Validate()
+		if got := fmt.Sprint(err); (c.want == "" && err != nil) || (c.want != "" && got != c.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, c.want)
+		}
 	}
 }
 

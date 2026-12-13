@@ -21,21 +21,24 @@ var (
 )
 
 type Finding struct {
-	LeftKey    string  `json:"left_key"`
-	RightKey   string  `json:"right_key"`
-	Alignment  Rule    `json:"alignment"`
-	Category   string  `json:"category"`
-	Verdict    Verdict `json:"verdict"`
-	Left       string  `json:"left"`
-	Right      string  `json:"right"`
-	Detail     string  `json:"detail,omitempty"`
-	LeftPages  []int   `json:"left_pages"`
-	RightPages []int   `json:"right_pages"`
+	LeftKey       string     `json:"left_key"`
+	RightKey      string     `json:"right_key"`
+	Alignment     Rule       `json:"alignment"`
+	Category      string     `json:"category"`
+	Verdict       Verdict    `json:"verdict"`
+	Left          string     `json:"left"`
+	Right         string     `json:"right"`
+	Detail        string     `json:"detail,omitempty"`
+	LeftPages     []int      `json:"left_pages"`
+	RightPages    []int      `json:"right_pages"`
+	LeftEvidence  []Evidence `json:"left_evidence"`
+	RightEvidence []Evidence `json:"right_evidence"`
 }
 
 type Absent struct {
-	Key   string `json:"key"`
-	Pages []int  `json:"pages"`
+	Key      string     `json:"key"`
+	Pages    []int      `json:"pages"`
+	Evidence []Evidence `json:"evidence"`
 }
 
 type Report struct {
@@ -51,11 +54,13 @@ func Diff(l, r Guide, rule Rule) Report {
 	rep := Report{Left: a.Left, Right: a.Right, Findings: []Finding{}}
 	for _, p := range a.Pairs {
 		base := Finding{
-			LeftKey:    p.Left.Key.ID(),
-			RightKey:   p.Right.Key.ID(),
-			Alignment:  p.Rule,
-			LeftPages:  p.Left.pages(),
-			RightPages: p.Right.pages(),
+			LeftKey:       p.Left.Key.ID(),
+			RightKey:      p.Right.Key.ID(),
+			Alignment:     p.Rule,
+			LeftPages:     p.Left.pages(),
+			RightPages:    p.Right.pages(),
+			LeftEvidence:  p.Left.Evidence,
+			RightEvidence: p.Right.Evidence,
 		}
 		checks := []func() (Finding, bool){
 			func() (Finding, bool) { return diffUsage(base, l.Meta.ID, r.Meta.ID, p) },
@@ -87,7 +92,7 @@ func DiffAll(guides []Guide, rule Rule) []Report {
 func absent(rs []Requirement) []Absent {
 	out := make([]Absent, len(rs))
 	for i, r := range rs {
-		out[i] = Absent{Key: r.Key.ID(), Pages: r.pages()}
+		out[i] = Absent{Key: r.Key.ID(), Pages: r.pages(), Evidence: r.Evidence}
 	}
 	return out
 }

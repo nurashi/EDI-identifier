@@ -27,7 +27,7 @@ type Meta struct {
 }
 
 type Source struct {
-	URL       string `json:"url"`
+	URL       string `json:"url,omitempty"`
 	SHA256    string `json:"sha256"`
 	Retrieved string `json:"retrieved"`
 	Pages     int    `json:"pages"`
@@ -131,7 +131,7 @@ func Load(path string) (Guide, error) {
 	if err := dec.Decode(&g); err != nil {
 		return Guide{}, fmt.Errorf("%s: %w", path, err)
 	}
-	if err := g.check(); err != nil {
+	if err := g.Validate(); err != nil {
 		return Guide{}, fmt.Errorf("%s: %w", path, err)
 	}
 	return g, nil
@@ -149,7 +149,7 @@ func LoadAll(paths []string) ([]Guide, error) {
 	return guides, nil
 }
 
-func (g Guide) check() error {
+func (g Guide) Validate() error {
 	seen := make(map[string]bool, len(g.Requirements))
 	for _, r := range g.Requirements {
 		id := r.Key.ID()
@@ -160,8 +160,11 @@ func (g Guide) check() error {
 		if r.Key.Element != "" && !strings.HasPrefix(r.Key.Element, r.Key.Segment) {
 			return fmt.Errorf("element %s does not belong to segment %s", r.Key.Element, r.Key.Segment)
 		}
+		if len(r.Evidence) == 0 {
+			return fmt.Errorf("%s cites no page", id)
+		}
 		for _, e := range r.Evidence {
-			if e.Page > g.Meta.Source.Pages {
+			if e.Page < 1 || e.Page > g.Meta.Source.Pages {
 				return fmt.Errorf("%s cites page %d of %d", id, e.Page, g.Meta.Source.Pages)
 			}
 		}

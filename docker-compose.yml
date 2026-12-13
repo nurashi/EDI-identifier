@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: edi
       POSTGRES_PASSWORD: edi
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
@@ -15,13 +15,30 @@ services:
       timeout: 3s
       retries: 10
 
+  extractor:
+    build: ./extractor
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
+    stop_grace_period: 2m
+    environment:
+      DATABASE_URL: postgres://edi:edi@postgres:5432/edi
+      EXTRACTOR_URL: http://extractor:8000
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - pdfs:/data/pdfs
     depends_on:
       postgres:
+        condition: service_healthy
+      extractor:
         condition: service_healthy
 
 volumes:
   pgdata:
+  pdfs:
