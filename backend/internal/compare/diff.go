@@ -28,6 +28,9 @@ type Finding struct {
 	Verdict       Verdict    `json:"verdict"`
 	Left          string     `json:"left"`
 	Right         string     `json:"right"`
+	LeftValue     Value      `json:"left_value"`
+	RightValue    Value      `json:"right_value"`
+	StatedBy      string     `json:"stated_by,omitempty"`
 	Detail        string     `json:"detail,omitempty"`
 	LeftPages     []int      `json:"left_pages"`
 	RightPages    []int      `json:"right_pages"`
@@ -72,7 +75,7 @@ func Diff(l, r Guide, rule Rule) Report {
 		}
 		for _, check := range checks {
 			if f, ok := check(); ok {
-				rep.Findings = append(rep.Findings, f)
+				rep.Findings = append(rep.Findings, withValues(f, l, r, p, lc, rc))
 			}
 		}
 	}
@@ -224,18 +227,17 @@ func codeCount(n int) string {
 }
 
 func setDetail(lid, rid string, l, r []string) string {
-	var onlyL, onlyR []string
-	for _, v := range l {
-		if !slices.Contains(r, v) {
-			onlyL = append(onlyL, v)
+	return onlyIn(lid, rid, codeList(without(l, r)), codeList(without(r, l)))
+}
+
+func without(vs, other []string) []string {
+	var out []string
+	for _, v := range vs {
+		if !slices.Contains(other, v) {
+			out = append(out, v)
 		}
 	}
-	for _, v := range r {
-		if !slices.Contains(l, v) {
-			onlyR = append(onlyR, v)
-		}
-	}
-	return onlyIn(lid, rid, codeList(onlyL), codeList(onlyR))
+	return out
 }
 
 func onlyIn(lid, rid, l, r string) string {
@@ -329,10 +331,14 @@ func diffConditions(f Finding, lid, rid string, lc, rc reading) (Finding, bool) 
 func conditionSet(conditions []Condition) []string {
 	out := make([]string, len(conditions))
 	for i, c := range conditions {
-		out[i] = c.Kind + ": " + strings.ToLower(squash(c.Text))
+		out[i] = conditionKey(c)
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
+}
+
+func conditionKey(c Condition) string {
+	return c.Kind + ": " + strings.ToLower(squash(c.Text))
 }
 
 func conditionText(conditions []Condition) string {

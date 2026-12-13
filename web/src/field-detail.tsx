@@ -1,0 +1,80 @@
+import { pageURL } from "./api";
+import type { Evidence, Statement } from "./api";
+import type { Guide } from "./comparison-page";
+import { statementOf } from "./differences";
+import type { Field } from "./fields";
+
+function Codes({ statement: { codes, unshared = [] } }: { statement: Statement }) {
+  if (!codes) return null;
+  return (
+    <section>
+      <h4>Codes</h4>
+      <ul className="chips">
+        {codes.map((code) => (
+          <li key={code} className={unshared.includes(code) ? "unshared" : undefined}>
+            {code}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+type RulesProps = { title: string; statement: Statement };
+
+function Rules({ title, statement: { rules, unshared = [] } }: RulesProps) {
+  if (!rules) return null;
+  return (
+    <section>
+      <h4>{title}</h4>
+      {rules.map((rule) => (
+        <p key={rule} className={unshared.includes(rule) ? "unshared" : undefined}>
+          {rule}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+function Excerpts({ guide, evidence }: { guide: Guide; evidence: Evidence[] }) {
+  return [...Map.groupBy(evidence, ({ page }) => page)].map(([page, entries]) => (
+    <section key={page}>
+      <h4>
+        <a href={pageURL(guide.id, page)} target="_blank" rel="noreferrer">
+          Page {page}
+        </a>
+      </h4>
+      <blockquote>
+        {[...new Set(entries.flatMap(({ excerpt }) => excerpt.split(" / ")))].map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </blockquote>
+    </section>
+  ));
+}
+
+export function FieldDetail({ field, left, right }: { field: Field; left: Guide; right: Guide }) {
+  const sides = [
+    { side: "left" as const, guide: left, evidence: field.left },
+    { side: "right" as const, guide: right, evidence: field.right },
+  ];
+  return (
+    <div className="detail">
+      {sides.map(({ side, guide, evidence }) => (
+        <div key={side} className={side}>
+          <h3>{guide.name}</h3>
+          {evidence.length === 0 && <p>Not in this guide</p>}
+          {field.findings.map((finding) => {
+            if (finding.category === "codes") return <Codes key="codes" statement={statementOf(finding, side)} />;
+            if (finding.category === "syntax" || finding.category === "condition") {
+              const title = finding.category === "syntax" ? "Syntax" : "Conditions";
+              return <Rules key={finding.category} title={title} statement={statementOf(finding, side)} />;
+            }
+            return null;
+          })}
+          <Excerpts guide={guide} evidence={evidence} />
+        </div>
+      ))}
+    </div>
+  );
+}
