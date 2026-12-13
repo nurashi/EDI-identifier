@@ -9,6 +9,7 @@ from unittest.mock import patch
 from . import ecs, spec
 from .__main__ import main
 from .evaluate import evaluate, report
+from .model import Element, Segment, requirements, squash
 
 ECS_LOOP = """
                                                                 Pos: 130             Repeat: 1
@@ -83,6 +84,20 @@ def by_key(reqs):
     return out
 
 
+class ModelTest(unittest.TestCase):
+    def test_envelope_is_left_out(self):
+        segments = [Segment("GS", "002", 1), Segment("AT7", "140", 2), Segment("IEA", "612", 3)]
+        self.assertEqual([r["key"]["segment"] for r in requirements(segments, {})], ["AT7"])
+
+    def test_unlisted_codes_cite_the_element_line(self):
+        line = "B1003 140 Standard Carrier Alpha Code M ID 2/4"
+        element = Element("B1003", {"declared": "required"}, 11, line)
+        element.type = "ID"
+        element.leave_codes_unlisted()
+        self.assertEqual(element.codes, {"mode": "unspecified"})
+        self.assertIn((11, "codes", line), element.evidence)
+
+
 class ECSTest(unittest.TestCase):
     def test_parse(self):
         reqs = by_key(ecs.parse([ECS_LOOP, ECS_SEGMENT]))
@@ -97,6 +112,51 @@ class ECSTest(unittest.TestCase):
         self.assertEqual(reqs["0200/0205:AT7/AT705"]["usage"]["declared"], "required")
         self.assertNotIn("codes", reqs["0200/0205:AT7/AT705"])
 
+    def wrap_at703_usage(self, below):
+        wrapped = ECS_SEGMENT.replace("X       ID         2/2              Used\n", f"X       ID         2/2              Not\n{below}\n")
+        self.assertNotEqual(wrapped, ECS_SEGMENT)
+        return wrapped, by_key(ecs.parse([ECS_LOOP, wrapped]))
+
+    def test_usage_label_wrapped_to_the_next_line(self):
+        _, reqs = self.wrap_at703_usage(" " * 102 + "recommended")
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"], {"base": "X", "declared": "not_recommended", "declared_label": "Not recommended"})
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"]["values"], ["AA", "AB"])
+        self.assertEqual(reqs["0200/0205:AT7/AT701"]["codes"], {"mode": "all_standard", "standard_total": 42})
+
+    def test_wrapped_usage_label_shares_its_line_with_the_name(self):
+        _, reqs = self.wrap_at703_usage(" " * 24 + "Code" + " " * 79 + "used")
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared_label"], "Not used")
+
+    def test_wrapped_usage_label_is_cited_with_its_element_line(self):
+        page, reqs = self.wrap_at703_usage(" " * 102 + "recommended")
+        evidence = reqs["0200/0205:AT7/AT703"]["evidence"]
+        fragments = [f for e in evidence for f in e["excerpt"].split(" / ")]
+        self.assertIn("AT703 1652 Shipment Appointment Status Code X ID 2/2 Not recommended", fragments)
+        self.assertNotIn("recommended", fragments)
+        for fragment in fragments:
+            self.assertIn(fragment, squash(page))
+
+    def test_word_outside_the_usage_column_does_not_finish_the_label(self):
+        _, reqs = self.wrap_at703_usage(" " * 24 + "Description: codes that may be used")
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["usage"]["declared"], "unknown")
+
+    def test_loop_repeat_cites_its_page(self):
+        repeats = """
+                                                                Pos: 140             Repeat: 1
+Loop Shipment Status Details                                                  Mandatory
+                                                                Loop: 0205 Elements: N/A
+Loop Summary:
+  140        AT7    Shipment Status Details                   O           1                         Must use
+"""
+        seg = by_key(ecs.parse([ECS_LOOP, repeats, ECS_SEGMENT]))["0200/0205:AT7/"]
+        self.assertEqual(seg["loop_repeat"], 1)
+        self.assertIn({"page": 2, "excerpt": "Pos: 140 Repeat: 1", "supports": ["loop_repeat"]}, seg["evidence"])
+
+    def test_code_list_heading_without_a_space(self):
+        segment = ECS_SEGMENT.replace("Code List Summary", "CodeList Summary")
+        reqs = by_key(ecs.parse([ECS_LOOP, segment]))
+        self.assertEqual(reqs["0200/0205:AT7/AT703"]["codes"], {"mode": "enumerated", "values": ["AA", "AB"]})
+
     def test_detect(self):
         self.assertTrue(ecs.detect([ECS_SEGMENT]))
         self.assertFalse(ecs.detect([SPEC_SEGMENT]))
@@ -108,6 +168,7 @@ class SpecTest(unittest.TestCase):
         seg = reqs["0200/0205:AT7/"]
         self.assertEqual(seg["usage"], {"declared": "optional", "declared_label": "Optional"})
         self.assertEqual((seg["max_use"], seg["loop_repeat"]), (1, 10))
+        self.assertIn({"page": 1, "excerpt": "LOOP ID - 0205 10", "supports": ["loop_repeat"]}, seg["evidence"])
         self.assertEqual([c["text"] for c in seg["conditions"]], [
             "Only one of AT701 or AT703 may be present.",
             "If AT701 is present, AT705 is the date the status occurred.",
@@ -152,7 +213,8 @@ class EvaluateTest(unittest.TestCase):
                 self.assertEqual(text.getvalue(), report(e))
             data = json.loads(Path(out).read_text(encoding="utf-8"))
         self.assertEqual(set(data), {"guide", "reference", "extracted", "matched", "recall", "precision",
-                                     "fields", "missing", "extra", "mismatches", "free_conditions", "flagged"})
+                                     "fields", "missing", "extra", "mismatches", "pages", "page_mismatches",
+                                     "free_conditions", "flagged"})
         self.assertEqual(data["guide"], "g")
         self.assertEqual((data["reference"], data["extracted"], data["matched"]), (2, 3, 1))
         self.assertEqual(data["recall"], 0.5)

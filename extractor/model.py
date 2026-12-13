@@ -1,11 +1,13 @@
 import subprocess
 
 QUALIFIER_ELEMENT = {"L11": "02", "N1": "01", "N9": "01"}
+ENVELOPE = {"ISA", "GS", "GE", "IEA"}
 BASE = {"Mandatory": "M", "Optional": "O", "Conditional": "X"}
 
 
 def pdf_pages(path):
-    out = subprocess.run(["pdftotext", "-layout", path, "-"], check=True, capture_output=True, encoding="utf-8").stdout
+    command = ["pdftotext", "-layout", path, "-"]
+    out = subprocess.run(command, check=True, capture_output=True, encoding="utf-8", timeout=60).stdout
     pages = out.split("\f")
     if pages and not pages[-1].strip():
         pages.pop()
@@ -38,6 +40,12 @@ class Element:
         self.codes = None
         self.evidence = [(page, "usage", excerpt)]
         self.notes = 0
+
+    def leave_codes_unlisted(self):
+        if self.codes is None and self.type == "ID":
+            page, _, excerpt = self.evidence[0]
+            self.codes = {"mode": "unspecified"}
+            self.evidence.append((page, "codes", excerpt))
 
 
 class Segment:
@@ -75,6 +83,7 @@ def evidence(entries):
 
 
 def requirements(segments, parents):
+    segments = [s for s in segments if s.segment not in ENVELOPE]
     counts = {}
     for s in segments:
         k = (s.segment, s.position, s.loop)

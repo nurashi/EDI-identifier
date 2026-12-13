@@ -295,6 +295,13 @@
           ]
         },
         {
+          "page": 18,
+          "excerpt": "Pos: 130 Repeat: 1",
+          "supports": [
+            "loop_repeat"
+          ]
+        },
+        {
           "page": 19,
           "excerpt": "Pos: 130 Max: 1 / User Option (Usage): Must use / Maximum of 1 LX Loop.",
           "supports": [

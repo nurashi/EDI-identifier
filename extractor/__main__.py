@@ -1,26 +1,20 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
-from . import ecs, spec
 from .evaluate import evaluate, report, summary
-from .model import pdf_pages
-
-PARSERS = [ecs, spec]
+from .layouts import read
+from .server import serve
 
 
 def extract(pdf, meta):
     if hashlib.sha256(Path(pdf).read_bytes()).hexdigest() != meta["source"]["sha256"]:
         raise ValueError("PDF SHA-256 does not match the supplied guide metadata")
-    pages = pdf_pages(pdf)
-    if len(pages) != meta["source"]["pages"]:
-        raise ValueError("PDF page count does not match the supplied guide metadata")
-    for parser in PARSERS:
-        if parser.detect(pages):
-            return {"guide": meta, "requirements": parser.parse(pages)}
-    raise SystemExit(f"{pdf}: layout not recognised")
+    _, requirements = read(pdf, meta["source"]["pages"])
+    return {"guide": meta, "requirements": requirements}
 
 
 def main():
@@ -34,15 +28,25 @@ def main():
     ev.add_argument("extracted")
     ev.add_argument("reference")
     ev.add_argument("--json", help="write the evaluation to a JSON file")
+    sv = sub.add_parser("serve", help="extract PDFs sent over HTTP")
+    sv.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
+
+    if args.cmd == "serve":
+        serve(args.port)
+        return
 
     if args.cmd == "extract":
         with open(args.meta) as f:
             meta = json.load(f)["guide"]
         try:
             data = json.dumps(extract(args.pdf, meta), indent=2, ensure_ascii=False) + "\n"
+        except subprocess.TimeoutExpired:
+            ap.exit(1, f"extractor: {args.pdf}: pdftotext took too long\n")
+        except subprocess.SubprocessError:
+            ap.exit(1, f"extractor: {args.pdf}: not a readable PDF\n")
         except ValueError as error:
-            ap.exit(1, f"extractor: {error}\n")
+            ap.exit(1, f"extractor: {args.pdf}: {error}\n")
         if args.out:
             with open(args.out, "w") as f:
                 f.write(data)

@@ -8,10 +8,11 @@ LOOP = re.compile(r"Loop:\s*(\S+)\s+Elements:")
 USAGE = re.compile(r"^User Option \(Usage\):\s*(.+?)\s*$")
 ELEMENT = re.compile(
     r"^\s+([A-Z][A-Z0-9]{1,2}\d{2})\s+\d+\s+.+?\s+([MOX])\s+([A-Z][A-Z0-9]?)\s+\d+/\d+\s+"
-    r"(Must use|Used|Recommended|Not recommended|Not used)\s*$"
+    r"(Must use|Used|Recommended|Not recommended|Not used|Not)\s*$"
 )
+WRAPPED = re.compile(r"\b(recommended|used)\s*$")
 ALL_CODES = re.compile(r"All valid standard codes are used\. \(Total Codes: (\d+)\)")
-CODE_LIST = re.compile(r"Code List Summary \(Total Codes: \d+, Included: (\d+)\)")
+CODE_LIST = re.compile(r"Code ?List Summary \(Total Codes: \d+, Included: (\d+)\)")
 CODE = re.compile(r"^(\s*)([A-Z0-9]{1,3})\s{2,}\S")
 RULE = re.compile(r"^\s*\d+\.\s+(.+?)\s*$")
 NESTED = re.compile(r"^\s+\d{3}\s+Loop (\d{4})\b")
@@ -41,11 +42,14 @@ class Parser:
         self.remaining = 0
         self.code_col = None
         self.note_target = None
+        self.unfinished = None
 
     def line(self, page, line):
         if not line.strip() or CHROME.search(line):
             return
         text = line.strip()
+        if self.finish_label(page, line):
+            return
 
         if m := POS.search(line):
             self.start(page, line, m)
@@ -74,6 +78,7 @@ class Parser:
             self.elem.type = m.group(3)
             seg.elements.append(self.elem)
             self.mode = "element"
+            self.unfinished = (page, *m.span(4)) if m.group(4) == "Not" else None
             return
         if text in ("Syntax Rules:", "Semantics:"):
             self.mode, self.elem = ("syntax" if text == "Syntax Rules:" else "semantic"), None
@@ -107,11 +112,23 @@ class Parser:
         if self.mode == "note":
             self.count_note()
 
+    def finish_label(self, page, line):
+        unfinished, self.unfinished = self.unfinished, None
+        if unfinished is None or unfinished[0] != page or not (m := WRAPPED.search(line)):
+            return False
+        _, start, end = unfinished
+        if m.start(1) > end or m.end(1) < start:
+            return False
+        _, field, excerpt = self.elem.evidence[0]
+        self.elem.usage = usage(f"Not {m.group(1)}", self.elem.usage["base"])
+        self.elem.evidence[0] = (page, field, f"{excerpt} {squash(line)}")
+        return True
+
     def start(self, page, line, m):
-        self.seg = self.elem = self.loop_page = None
+        self.seg = self.elem = self.loop_page = self.unfinished = None
         self.mode = None
         if m.group(2) == "Repeat":
-            self.loop_page = {"repeat": int(m.group(3)), "loop": None, "first": None}
+            self.loop_page = {"repeat": int(m.group(3)), "loop": None, "first": None, "page": page, "line": squash(line)}
             self.loop_pages.append(self.loop_page)
             return
         if not m.group(1):
@@ -150,12 +167,12 @@ class Parser:
     def finish(self):
         for s in self.segments:
             for e in s.elements:
-                if e.codes is None and e.type == "ID":
-                    e.codes = {"mode": "unspecified"}
+                e.leave_codes_unlisted()
         for lp in self.loop_pages:
             for s in self.segments:
                 if lp["first"] and (s.segment, s.position) == lp["first"] and s.loop == lp["loop"]:
                     s.loop_repeat = lp["repeat"]
+                    s.evidence.append((lp["page"], "loop_repeat", lp["line"]))
                     break
         return requirements(self.segments, self.parents)
 

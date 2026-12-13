@@ -68,7 +68,7 @@ class Parser:
             return
         self.recent.append((page, line))
         if self.overview:
-            self.overview_line(line)
+            self.overview_line(page, line)
             return
         seg = self.seg
         if seg is None:
@@ -87,9 +87,9 @@ class Parser:
         if self.section == "elements":
             self.element_line(page, line, text)
 
-    def overview_line(self, line):
+    def overview_line(self, page, line):
         if m := LOOP_ROW.search(line):
-            self.pending_loop = (m.group(1), int(m.group(2)))
+            self.pending_loop = (int(m.group(2)), page, squash(line))
             self.loops[m.group(1)] = parent(m.group(1))
         elif (m := OVERVIEW_ROW.match(line)) and self.pending_loop:
             self.first_of_loop[(m.group(2), m.group(1))] = self.pending_loop
@@ -106,8 +106,9 @@ class Parser:
         self.seg = Segment(name.group(1), m.group(1), page)
         self.seg.evidence.append((header[0], "key", squash(header[1])))
         self.seg.evidence.append((page, "key", squash(line)))
-        if (name.group(1), m.group(1)) in self.first_of_loop:
-            self.seg.loop_repeat = self.first_of_loop[(name.group(1), m.group(1))][1]
+        if loop := self.first_of_loop.get((name.group(1), m.group(1))):
+            self.seg.loop_repeat, loop_page, excerpt = loop
+            self.seg.evidence.append((loop_page, "loop_repeat", excerpt))
         self.segments.append(self.seg)
 
     def label(self, page, line, m):
@@ -184,8 +185,7 @@ class Parser:
     def finish(self):
         for s in self.segments:
             for e in s.elements:
-                if e.codes is None and e.type == "ID":
-                    e.codes = {"mode": "unspecified"}
+                e.leave_codes_unlisted()
         return requirements(self.segments, self.loops)
 
 

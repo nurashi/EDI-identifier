@@ -1,4 +1,6 @@
 FIELDS = ["usage", "base", "max_use", "loop_repeat", "codes", "syntax"]
+SUPPORTS = {"usage": "usage", "base": "usage", "max_use": "max_use", "loop_repeat": "loop_repeat",
+            "codes": "codes", "syntax": "conditions"}
 
 
 def key_id(k):
@@ -42,13 +44,24 @@ def value(r, field):
     return syntax(r)
 
 
+def stated(r, field):
+    v = value(r, field)
+    return v not in (None, 0, [])
+
+
+def cited(r, field):
+    return sorted({e["page"] for e in r.get("evidence", []) if SUPPORTS[field] in e["supports"]})
+
+
 def evaluate(extracted, reference):
     ref = {key_id(r["key"]): r for r in reference["requirements"]}
     scope = {(r["key"]["segment"], r["key"]["position"]) for r in reference["requirements"]}
     got = {key_id(r["key"]): r for r in extracted["requirements"] if (r["key"]["segment"], r["key"]["position"]) in scope}
     matched = sorted(set(ref) & set(got))
     fields = {f: [0, 0] for f in FIELDS}
+    pages = [0, 0]
     misses = []
+    page_misses = []
     for k in matched:
         for f in FIELDS:
             a, b = value(got[k], f), value(ref[k], f)
@@ -57,6 +70,14 @@ def evaluate(extracted, reference):
                 fields[f][0] += 1
             else:
                 misses.append((k, f, a, b))
+            if not stated(ref[k], f):
+                continue
+            a, b = cited(got[k], f), cited(ref[k], f)
+            pages[1] += 1
+            if set(a) & set(b):
+                pages[0] += 1
+            else:
+                page_misses.append((k, f, a, b))
     free = sum(1 for r in reference["requirements"] for c in r.get("conditions", []) if c["kind"] != "syntax")
     return {
         "guide": reference["guide"]["id"],
@@ -67,6 +88,8 @@ def evaluate(extracted, reference):
         "extra": sorted(set(got) - set(ref)),
         "fields": fields,
         "misses": misses,
+        "pages": pages,
+        "page_misses": page_misses,
         "free_conditions": free,
         "flagged": sum(1 for r in extracted["requirements"] if "review" in r),
     }
@@ -86,6 +109,9 @@ def summary(e):
         "extra": e["extra"],
         "mismatches": [{"key": k, "field": f, "extracted": a, "reference": b}
                        for k, f, a, b in e["misses"]],
+        "pages": {"correct": e["pages"][0], "total": e["pages"][1], "accuracy": e["pages"][0] / max(e["pages"][1], 1)},
+        "page_mismatches": [{"key": k, "field": f, "extracted": a, "reference": b}
+                            for k, f, a, b in e["page_misses"]],
         "free_conditions": e["free_conditions"],
         "flagged": e["flagged"],
     }
@@ -97,6 +123,8 @@ def report(e):
     out.append(f"  recall {e['matched'] / e['reference']:.3f}, precision {e['matched'] / max(e['extracted'], 1):.3f}")
     for f, (ok, n) in e["fields"].items():
         out.append(f"  {f:<12} {ok:>3}/{n:<3} {ok / max(n, 1):.3f}")
+    ok, n = e["pages"]
+    out.append(f"  {'pages':<12} {ok:>3}/{n:<3} {ok / max(n, 1):.3f}")
     out.append(f"  free-text conditions in the reference, not extracted: {e['free_conditions']}; "
                f"extracted records flagged for review: {e['flagged']}")
     for k in e["missing"]:
@@ -105,4 +133,6 @@ def report(e):
         out.append(f"  extra   {k}")
     for k, f, a, b in e["misses"]:
         out.append(f"  wrong   {k} {f}: got {a!r}, reference {b!r}")
+    for k, f, a, b in e["page_misses"]:
+        out.append(f"  page    {k} {f}: cited {a}, reference {b}")
     return "\n".join(out) + "\n"
