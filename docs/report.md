@@ -4,7 +4,7 @@
 
 Astana IT University, School of Software Engineering, group SE-2405. Diploma project, team of three.
 Supervisor: Elvira Aitmukhanbetova, senior lecturer.
-Repository: https://github.com/nurashi/EDI-identifier. The version submitted for pre-defense 1 is tagged `prob-period-1` and `pre-defense-1`.
+Repository: https://github.com/nurashi/EDI-identifier. The version submitted for pre-defense 2 is tagged `pre-defense-2`; the version of pre-defense 1 is tagged `prob-period-1` and `pre-defense-1`.
 
 ## 1. Project proposal
 
@@ -304,7 +304,7 @@ Table: Functional requirements
 | FR7 | Show both source pages and excerpts for every finding | Must | No finding without pages on both sides | Done |
 | FR8 | List requirements defined in one guide only | Must | Matches the alignment result | Done |
 | FR9 | Export the comparison report as JSON and CSV | Must | JSON validates against a report schema; CSV opens in a spreadsheet | Done |
-| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | In progress: values, excerpts and page links work; filters and the page panel are next |
+| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | In progress: values, excerpts, page links, search and keyboard navigation work; filters and the page panel are next |
 | FR11 | Validate a test X12 214 message against the requirements of two partners | Should | Seeded violations in test messages are reported with the partner and rule | Planned |
 | FR12 | REST API for import, comparison and validation | Must | Endpoints documented with OpenAPI; integration tests in CI | Done for import and comparison |
 | FR13 | Record reference labels for findings | Must | Labels stored per finding and reviewer; used by the evaluation | Planned |
@@ -338,7 +338,7 @@ The system is a pipeline around one model of a guide, `schema/guide.schema.json`
 2. The **evidence checker** (Go) confirms that every excerpt occurs on its cited page. A guide with an excerpt that does not is not stored.
 3. The **comparison engine** (Go) aligns two guides and classifies divergences. Syntax rules are compared by meaning: every rule becomes a set of implications between elements ("if AT707 is present, AT706 is present"), and a rule counts as a difference when it does not follow from the rules of the other guide. The same rule written as a code, as one sentence or as two sentences is therefore recognised as the same.
 4. The **REST API** (Go, Gin) exposes import, comparison and export, described in `schema/openapi.yaml`. The guide library behind it stores every version of a partner's guide in PostgreSQL and the PDF in a file named by its SHA-256, so the same PDF is never stored twice.
-5. The **web viewer** (React) imports guides and shows the findings of two guides with the excerpts and a link to the page of each. Its types are generated from the API contract.
+5. The **web viewer** (React) is a workspace: a library of guides by partner, import of a PDF, and the findings of two guides grouped by segment, with an inspector that shows what each guide states, its excerpts and the link to each page. Its types are generated from the API contract.
 6. The **message validator** (Go, planned) checks a test message against two partners' requirements using the same engine.
 
 The CLI `edi` uses the comparison engine and evidence checker directly and serves as the test harness; engineers work in the web viewer.
@@ -456,7 +456,15 @@ A clickable prototype of the viewer, `prototype/viewer.html`, shows the key scen
 
 ![Viewer prototype: C.H. Robinson against KBX, element AT701](images/viewer.png)
 
-In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer in `web/` has replaced it; the rendered PDF page beside the excerpts and the reviewer's actions come next (FR3, FR10, FR13).
+In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer in `web/` has replaced it.
+
+### Web viewer
+
+`docker compose up` starts the system, and the viewer opens at <http://localhost:3000>. A guide is imported by dropping its PDF on the page; the API stores it only when every excerpt is found on its page, and otherwise the viewer shows the reason.
+
+![Web viewer: C.H. Robinson against KBX, element AT701](images/workspace.png)
+
+The figure shows the case of the prototype in the running system. On the left is the library: every guide by partner, with each imported version. In the middle are the findings of the chosen pair: counts by result and by property, the message drawn segment by segment with the loops and the colour of each finding, and the list of elements grouped by segment, each with the page of both guides. On the right is the inspector for AT701: the code sets of both guides, the 16 codes accepted by both, and the excerpts of each guide with a link to its page. The search narrows the list, the keyboard moves through it, and the address of the page keeps the pair and the selected element, so a link opens the same view. The filters and the rendered source page come next (FR10).
 
 ## 9. Verification and evaluation plan
 
