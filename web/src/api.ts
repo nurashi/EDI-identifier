@@ -9,11 +9,20 @@ export type Absent = Report["left_only"][number];
 export type Evidence = Finding["left_evidence"][number];
 export type Category = Finding["category"];
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new Error(body?.error ?? `the server answered with status ${response.status}`);
+    throw new ApiError(body?.error ?? `the server answered with status ${response.status}`, response.status);
   }
   return response;
 }
