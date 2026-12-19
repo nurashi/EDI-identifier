@@ -22,7 +22,7 @@ const documents = new Map<string, Promise<PDFDocumentProxy>>();
 function open(guide: string): Promise<PDFDocumentProxy> {
   let file = documents.get(guide);
   if (!file) {
-    file = pdfjs().then((pdf) => pdf.getDocument({ url: pdfURL(guide), isEvalSupported: false }).promise);
+    file = pdfjs().then((pdf) => pdf.getDocument({ url: pdfURL(guide) }).promise);
     file.catch(() => documents.delete(guide));
     documents.set(guide, file);
   }
