@@ -163,8 +163,34 @@ test("a chosen row opens the inspector with the codes of each partner and the te
   expect(inspector.getByText("Only Domtar").closest("div")!.textContent).toContain("CTET");
   expect(inspector.getByText("LT Local Time")).toBeTruthy();
   expect(inspector.getByText("ET Eastern Time")).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Source pages" })).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("region", { name: "Source pages" })).toBeNull();
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("complementary", { name: "AT707 in both guides" })).toBeNull();
+});
+
+test("a page number opens the cited pages of both guides side by side", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  const row = within((await screen.findByRole("button", { name: /AT707/ })).closest("li")!);
+  await userEvent.click(row.getByRole("link", { name: "Domtar, page 14" }));
+  const panel = within(screen.getByRole("region", { name: "Source pages" }));
+  expect(panel.getByRole("group", { name: "KBX, page 20" })).toBeTruthy();
+  expect(panel.getByRole("group", { name: "Domtar, page 14" })).toBeTruthy();
+  await userEvent.click(panel.getByRole("button", { name: "Domtar, next page" }));
+  expect(panel.getByRole("group", { name: "Domtar, page 15" })).toBeTruthy();
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
+});
+
+test("a segment that one guide lacks shows only the page of the other", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  await userEvent.click(await screen.findByRole("button", { name: "K1 Remarks" }));
+  const panel = within(screen.getByRole("region", { name: "Source pages" }));
+  expect(panel.getByRole("group", { name: "KBX, page 5" })).toBeTruthy();
+  expect(panel.getByText("Domtar does not define this segment.")).toBeTruthy();
 });
 
 test("j and k move through the elements", async () => {
@@ -190,6 +216,30 @@ test("the search narrows the list and offers a way back when nothing matches", a
   await userEvent.type(screen.getByRole("searchbox", { name: "Search elements" }), " zzz");
   expect(screen.getByText("No element matches “remarks zzz”")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
+  expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
+});
+
+test("the filters narrow the list and are kept in the address", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar&result=left");
+  expect(await screen.findByRole("button", { name: "K1 Remarks" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /AT707/ })).toBeNull();
+  const results = within(screen.getByRole("list", { name: "Show elements by result" }));
+  expect(results.getByRole("button", { name: /only KBX/ }).getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(results.getByRole("button", { name: /only KBX/ }));
+  const properties = within(screen.getByRole("list", { name: "Show elements by property" }));
+  await userEvent.click(properties.getByRole("button", { name: /Codes/ }));
+  expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "K1 Remarks" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByRole("button", { name: "K1 Remarks" })).toBeTruthy();
+});
+
+test("filters that match nothing offer a way back", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar&result=review");
+  expect(await screen.findByText("No element matches these filters")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Clear the filters" }));
   expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
 });
 

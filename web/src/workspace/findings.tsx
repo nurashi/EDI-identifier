@@ -20,7 +20,11 @@ export const segmentAnchor = (segment: Segment) =>
 
 export const fieldAnchor = (field: Field) => `field-${field.id.replace(/[^A-Za-z0-9]+/g, "-")}`;
 
-type Selection = { selected?: string; onSelect: (field: Field) => void };
+type Selection = {
+  selected?: string;
+  onSelect: (field: Field) => void;
+  onPage?: (field: Field, side: Side, page: number) => void;
+};
 
 type Props = Pair &
   Selection & {
@@ -29,9 +33,9 @@ type Props = Pair &
     onToggle: (id: string) => void;
   };
 
-export function Findings({ blocks, open, onToggle, left, right, selected, onSelect }: Props) {
+export function Findings({ blocks, open, onToggle, left, right, selected, onSelect, onPage }: Props) {
   const pair = { left, right };
-  const selection = { selected, onSelect };
+  const selection = { selected, onSelect, onPage };
   return (
     <div className="findings">
       <div className="findings-columns" aria-hidden="true">
@@ -154,7 +158,7 @@ const SAME: Difference = { property: "All", kind: "value", left: { text: "same" 
 
 type RowProps = Pair & Selection & { part: Part };
 
-function FieldRow({ part: { field, name, elements }, left, right, selected, onSelect }: RowProps) {
+function FieldRow({ part: { field, name, elements }, left, right, selected, onSelect, onPage }: RowProps) {
   const differences = differencesOf(field, elements);
   const rows = differences.length > 0 ? differences : [SAME];
   const isSelected = selected === field.id;
@@ -186,8 +190,20 @@ function FieldRow({ part: { field, name, elements }, left, right, selected, onSe
       {rows.map((difference) => (
         <div key={difference.property} className="line">
           <span className="property">{difference.property}</span>
-          <ValueCell side="left" guide={left} value={difference.left} kind={difference.kind} />
-          <ValueCell side="right" guide={right} value={difference.right} kind={difference.kind} />
+          <ValueCell
+            side="left"
+            guide={left}
+            value={difference.left}
+            kind={difference.kind}
+            onOpen={onPage && ((page) => onPage(field, "left", page))}
+          />
+          <ValueCell
+            side="right"
+            guide={right}
+            value={difference.right}
+            kind={difference.kind}
+            onOpen={onPage && ((page) => onPage(field, "right", page))}
+          />
         </div>
       ))}
     </li>
@@ -202,23 +218,45 @@ const MISSING: Record<Difference["kind"], string> = {
   notes: "none",
 };
 
-type ValueProps = { side: Side; guide: Guide; value: Value; kind: Difference["kind"] };
+type ValueProps = {
+  side: Side;
+  guide: Guide;
+  value: Value;
+  kind: Difference["kind"];
+  onOpen?: (page: number) => void;
+};
 
-export function PageLink({ guide, page, label }: { guide: Guide; page: number; label?: string }) {
+const isPlainClick = (event: MouseEvent) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+type PageLinkProps = {
+  guide: Guide;
+  page: number;
+  label?: string;
+  className?: string;
+  onOpen?: (page: number) => void;
+};
+
+export function PageLink({ guide, page, label, className = "page", onOpen }: PageLinkProps) {
   return (
     <a
-      className="page"
+      className={className}
       href={pageURL(guide.id, page)}
       target="_blank"
       rel="noreferrer"
       aria-label={`${guide.name}, page ${page}`}
+      onClick={(event) => {
+        if (!onOpen || !isPlainClick(event)) return;
+        event.preventDefault();
+        onOpen(page);
+      }}
     >
       {label ?? `p. ${page}`}
     </a>
   );
 }
 
-function ValueCell({ side, guide, value, kind }: ValueProps) {
+function ValueCell({ side, guide, value, kind, onOpen }: ValueProps) {
   const { text, note, items = [], shared = [], page } = value;
   if (isEmpty(value)) {
     return (
@@ -254,7 +292,7 @@ function ValueCell({ side, guide, value, kind }: ValueProps) {
           <span className="note">and {items.length - rules.length} more</span>
         )}
       </div>
-      {page && <PageLink guide={guide} page={page} />}
+      {page && <PageLink guide={guide} page={page} onOpen={onOpen} />}
     </div>
   );
 }

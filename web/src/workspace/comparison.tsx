@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { compareGuides, comparisonPath, exportURL } from "../api";
-import type { Report } from "../api";
+import type { Report, Side } from "../api";
 import { fieldsOf, isInOneGuide, segmentsOf } from "../fields";
 import type { Field, Segment, Status } from "../fields";
 import { findGuide, pairOf, versionLabel } from "../library";
@@ -14,8 +14,10 @@ import { count, countBy, headline } from "../wording";
 import { segmentInfo } from "../x12";
 import { Findings, fieldAnchor, segmentAnchor } from "./findings";
 import { Inspector } from "./inspector";
-import { listModel, locate } from "./list-model";
-import type { Block } from "./list-model";
+import { isFiltered, listModel, locate, PROPERTIES, propertyCounts, RESULTS } from "./list-model";
+import type { Block, Filter, Property, Result } from "./list-model";
+import { citedPages, SourcePanel } from "./source-panel";
+import type { Pages } from "./source-panel";
 import { Spine } from "./spine";
 import { TopBar, useWorkspace } from "./workspace";
 
@@ -32,46 +34,71 @@ const TALLY: { status: Status; label: (pair: Pair) => string }[] = [
   { status: "agree", label: () => "same" },
 ];
 
-const CATEGORIES: { category: Report["findings"][number]["category"]; label: string }[] = [
-  { category: "usage", label: "Usage" },
-  { category: "codes", label: "Codes" },
-  { category: "repetition", label: "Repetition" },
-  { category: "syntax", label: "Syntax rules" },
-  { category: "condition", label: "Notes" },
-];
+const isResult = (status: Status): status is Result => (RESULTS as readonly Status[]).includes(status);
 
-export type CategoryCount = { label: string; count: number };
+const slug = (property: Property) => property.toLowerCase().replaceAll(" ", "-");
 
-export function categoryCounts(report: Report): CategoryCount[] {
-  const differing = report.findings.filter(({ verdict }) => verdict !== "same");
-  return CATEGORIES.map(({ category, label }) => ({
-    label,
-    count: differing.filter((finding) => finding.category === category).length,
-  })).filter(({ count }) => count > 0);
+function filterOf(results: string[], properties: string[]): Filter {
+  return {
+    results: new Set(RESULTS.filter((result) => results.includes(result))),
+    properties: new Set(PROPERTIES.filter((property) => properties.includes(slug(property)))),
+  };
 }
 
-type SummaryProps = { counts: Record<Status, number>; pair: Pair; byCategory: CategoryCount[] };
+type SummaryProps = {
+  counts: Record<Status, number>;
+  pair: Pair;
+  properties: { property: Property; count: number }[];
+  filter: Filter;
+  onResult: (result: Result) => void;
+  onProperty: (property: Property) => void;
+};
 
-export function Summary({ counts, pair, byCategory }: SummaryProps) {
+export function Summary({ counts, pair, properties, filter, onResult, onProperty }: SummaryProps) {
   return (
     <header className="summary">
       <h1>{headline(counts, pair.left.name, pair.right.name)}</h1>
-      <ul className="tally" aria-label="Elements by result">
-        {TALLY.filter(({ status }) => counts[status] > 0).map(({ status, label }) => (
-          <li key={status} data-status={status}>
-            <StatusIcon status={status} />
-            <strong>{counts[status]}</strong> {label(pair)}
-          </li>
-        ))}
+      <ul className="tally" aria-label="Show elements by result">
+        {TALLY.filter(({ status }) => counts[status] > 0).map(({ status, label }) => {
+          const content = (
+            <>
+              <StatusIcon status={status} />
+              <strong>{counts[status]}</strong> {label(pair)}
+            </>
+          );
+          return (
+            <li key={status} data-status={status}>
+              {isResult(status) ? (
+                <button
+                  type="button"
+                  className="toggle"
+                  aria-pressed={filter.results.has(status)}
+                  onClick={() => onResult(status)}
+                >
+                  {content}
+                </button>
+              ) : (
+                <span className="toggle-text">{content}</span>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      {byCategory.length > 0 && (
-        <p className="by-category">
-          {byCategory.map(({ label, count }) => (
-            <span key={label}>
-              {label} <strong>{count}</strong>
-            </span>
+      {properties.length > 0 && (
+        <ul className="by-property" aria-label="Show elements by property">
+          {properties.map(({ property, count }) => (
+            <li key={property}>
+              <button
+                type="button"
+                className="toggle"
+                aria-pressed={filter.properties.has(property)}
+                onClick={() => onProperty(property)}
+              >
+                {property} <strong>{count}</strong>
+              </button>
+            </li>
           ))}
-        </p>
+        </ul>
       )}
     </header>
   );
@@ -126,14 +153,26 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [copied, setCopied] = useState<boolean>();
+  const [panel, setPanel] = useState<{ field: string; pages: Pages }>();
   const search = useRef<HTMLInputElement>(null);
 
   const segments = useMemo(() => segmentsOf(report), [report]);
-  const counts = useMemo(() => countBy(fieldsOf(segments)), [segments]);
-  const byCategory = useMemo(() => categoryCounts(report), [report]);
+  const fields = useMemo(() => fieldsOf(segments), [segments]);
+  const counts = useMemo(() => countBy(fields), [fields]);
+  const properties = useMemo(() => propertyCounts(fields), [fields]);
   const query = params.get("q") ?? "";
-  const model = useMemo(() => listModel(segments, query, open), [segments, query, open]);
+  const [results, chosen] = [params.getAll("result").join(), params.getAll("property").join()];
+  const filter = useMemo(() => filterOf(results.split(","), chosen.split(",")), [results, chosen]);
+  const filtered = isFiltered(filter);
+  const model = useMemo(() => listModel(segments, query, open, filter), [segments, query, open, filter]);
   const selected = locate(segments, params.get("el") ?? undefined);
+  const pages = selected && panel && (panel.field === selected.field.id ? panel.pages : citedPages(selected.field));
+  const showing = pages !== undefined;
+  const anchor = selected && fieldAnchor(selected.field);
+
+  useEffect(() => {
+    if (showing && anchor) document.getElementById(anchor)?.scrollIntoView?.({ block: "nearest" });
+  }, [showing, anchor]);
 
   const update = useCallback(
     (change: (params: URLSearchParams) => void) =>
@@ -155,7 +194,34 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
     [update],
   );
 
-  const close = useCallback(() => update((current) => current.delete("el")), [update]);
+  const close = useCallback(() => {
+    setPanel(undefined);
+    update((current) => current.delete("el"));
+  }, [update]);
+
+  const showPages = useCallback((field: Field, side?: Side, page?: number) => {
+    const cited = citedPages(field);
+    if (side && page) cited[side] = page;
+    setPanel({ field: field.id, pages: cited });
+  }, []);
+
+  const openRow = (field: Field, side?: Side, page?: number) => {
+    select(field, true);
+    showPages(field, side, page);
+  };
+
+  const flip = (name: string, value: string) =>
+    update((current) => {
+      const values = current.getAll(name);
+      current.delete(name);
+      const next = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+      for (const item of next) current.append(name, item);
+    });
+
+  const clear = (...names: string[]) =>
+    update((current) => {
+      for (const name of names) current.delete(name);
+    });
 
   const toggle = (id: string) =>
     setOpen((current) => {
@@ -208,7 +274,8 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
     arrowdown: () => step(1),
     arrowup: () => step(-1),
     "/": () => search.current?.focus(),
-    escape: () => (selected ? close() : query && update((current) => current.delete("q"))),
+    p: () => selected && (pages ? setPanel(undefined) : showPages(selected.field)),
+    escape: () => (pages ? setPanel(undefined) : selected ? close() : query && update((current) => current.delete("q"))),
   });
 
   useEffect(() => {
@@ -277,7 +344,14 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
       <div className="split" data-inspector={selected ? "open" : undefined}>
         <div className="scroller">
           <div className="comparison">
-            <Summary counts={counts} pair={pair} byCategory={byCategory} />
+            <Summary
+              counts={counts}
+              pair={pair}
+              properties={properties}
+              filter={filter}
+              onResult={(result) => flip("result", result)}
+              onProperty={(property) => flip("property", slug(property))}
+            />
             <Spine segments={segments} current={selected?.segment.id} onJump={jump} {...pair} />
             <div className="toolbar" role="search">
               <label className="search">
@@ -304,8 +378,15 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
                 {!query && <kbd aria-hidden="true">/</kbd>}
               </label>
               <span className="toolbar-count" aria-live="polite">
-                {query ? `${model.shown} of ${count(model.total, "element")}` : count(model.total, "element")}
+                {query || filtered
+                  ? `${model.shown} of ${count(model.total, "element")}`
+                  : count(model.total, "element")}
               </span>
+              {filtered && (
+                <button type="button" className="text-button" onClick={() => clear("result", "property")}>
+                  Clear filters
+                </button>
+              )}
             </div>
             {model.blocks.length > 0 ? (
               <Findings
@@ -315,24 +396,49 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
                 left={left}
                 right={right}
                 selected={selected?.field.id}
-                onSelect={(field) => select(field)}
+                onSelect={(field) => openRow(field)}
+                onPage={openRow}
               />
             ) : (
               <div className="no-match">
-                <p className="no-match-title">No element matches “{query}”</p>
-                <p>Search by element ID such as AT701, by segment such as N1, or by name.</p>
-                <button type="button" className="button" onClick={() => update((current) => current.delete("q"))}>
+                <p className="no-match-title">
+                  {query ? `No element matches “${query}”` : "No element matches"}
+                  {filtered && (query ? " with these filters" : " these filters")}
+                </p>
+                <p>
+                  {filtered
+                    ? "Turn a filter off above, or clear them all."
+                    : "Search by element ID such as AT701, by segment such as N1, or by name."}
+                </p>
+                <button type="button" className="button" onClick={() => clear("q", "result", "property")}>
                   <X size={14} aria-hidden="true" />
-                  Clear the search
+                  {filtered ? (query ? "Clear the search and filters" : "Clear the filters") : "Clear the search"}
                 </button>
               </div>
             )}
           </div>
         </div>
         {selected && (
-          <Inspector field={selected.field} segment={selected.segment} name={selected.name} onClose={close} {...pair} />
+          <Inspector
+            field={selected.field}
+            segment={selected.segment}
+            name={selected.name}
+            onClose={close}
+            onPage={(side, page) => showPages(selected.field, side, page)}
+            {...pair}
+          />
         )}
       </div>
+      {selected && pages && (
+        <SourcePanel
+          field={selected.field}
+          name={selected.name}
+          pages={pages}
+          onPage={(side, page) => setPanel({ field: selected.field.id, pages: { ...pages, [side]: page } })}
+          onClose={() => setPanel(undefined)}
+          {...pair}
+        />
+      )}
     </div>
   );
 }
