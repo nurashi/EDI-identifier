@@ -193,6 +193,30 @@ test("the search narrows the list and offers a way back when nothing matches", a
   expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
 });
 
+test("the filters narrow the list and are kept in the address", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar&result=left");
+  expect(await screen.findByRole("button", { name: "K1 Remarks" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /AT707/ })).toBeNull();
+  const results = within(screen.getByRole("list", { name: "Show elements by result" }));
+  expect(results.getByRole("button", { name: /only KBX/ }).getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(results.getByRole("button", { name: /only KBX/ }));
+  const properties = within(screen.getByRole("list", { name: "Show elements by property" }));
+  await userEvent.click(properties.getByRole("button", { name: /Codes/ }));
+  expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "K1 Remarks" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByRole("button", { name: "K1 Remarks" })).toBeTruthy();
+});
+
+test("filters that match nothing offer a way back", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar&result=review");
+  expect(await screen.findByText("No element matches these filters")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Clear the filters" }));
+  expect(screen.getByRole("button", { name: /AT707/ })).toBeTruthy();
+});
+
 test("the search and the selection keep the loaded comparison", async () => {
   const load = vi.fn(() => Response.json(report));
   serve({ ...library, "GET /api/comparison": load });
