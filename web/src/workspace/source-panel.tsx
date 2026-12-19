@@ -106,7 +106,8 @@ function SourcePage({ side, guide, evidence, page, what, onPage }: PageProps) {
         holder.current?.replaceChildren(canvas);
         setShown({ key: current, total, marks, missing: missing.length });
         const view = frame.current;
-        if (view) view.scrollTop = marks[0] ? Math.max(0, marks[0].y - view.clientHeight / 3) : 0;
+        const top = Math.min(...marks.map(({ y }) => y));
+        if (view) view.scrollTop = marks.length > 0 ? Math.max(0, top - view.clientHeight / 3) : 0;
       })
       .catch(() => {
         if (!controller.signal.aborted) setShown({ key: current, failed: true });
@@ -176,12 +177,12 @@ function SourcePage({ side, guide, evidence, page, what, onPage }: PageProps) {
         </a>
       </div>
       <div ref={frame} className="source-page-frame" data-loading={ready ? undefined : true}>
-        <div className="sheet">
-          <div ref={holder} className="sheet-canvas" role="img" aria-label={`Page ${page} of ${guide.name}`} />
+        <div className="pdf-page">
+          <div ref={holder} className="pdf-canvas" role="img" aria-label={`Page ${page} of ${guide.name}`} />
           {marks.map(({ x, y, width: wide, height }) => (
             <span
               key={`${x} ${y}`}
-              className="sheet-mark"
+              className="pdf-mark"
               style={{ left: x - 2, top: y - 1, width: wide + 4, height: height + 2 }}
             />
           ))}

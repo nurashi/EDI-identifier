@@ -1,14 +1,17 @@
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { pdfURL } from "../api";
 import { findText } from "./page-text";
 import type { Box, TextPiece } from "./page-text";
 
 export type RenderedPage = { canvas: HTMLCanvasElement; number: number; total: number; marks: Box[]; missing: string[] };
 
-let library: Promise<typeof import("pdfjs-dist")> | undefined;
+let library: Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")> | undefined;
 
 function pdfjs() {
-  library ??= Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]).then(
+  library ??= Promise.all([
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
+  ]).then(
     ([pdf, worker]) => {
       pdf.GlobalWorkerOptions.workerSrc = worker.default;
       return pdf;

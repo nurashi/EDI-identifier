@@ -1302,6 +1302,7 @@ a.crumb:hover {
 .source-pages {
   display: grid;
   flex: 1;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 0;
 }
@@ -1311,6 +1312,7 @@ a.crumb:hover {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .source-page + .source-page {
@@ -1363,7 +1365,7 @@ a.crumb:hover {
   background: var(--shell);
 }
 
-.sheet {
+.pdf-page {
   position: relative;
   background: #ffffff;
   box-shadow:
@@ -1372,19 +1374,19 @@ a.crumb:hover {
   transition: opacity var(--medium) var(--ease);
 }
 
-.source-page-frame[data-loading] .sheet {
+.source-page-frame[data-loading] .pdf-page {
   opacity: 0.55;
 }
 
-.sheet-canvas:empty {
+.pdf-canvas:empty {
   aspect-ratio: 8.5 / 11;
 }
 
-.sheet-canvas canvas {
+.pdf-canvas canvas {
   display: block;
 }
 
-.sheet-mark {
+.pdf-mark {
   position: absolute;
   border-radius: 3px;
   background: color-mix(in srgb, var(--left) 26%, transparent);
@@ -1393,7 +1395,7 @@ a.crumb:hover {
   pointer-events: none;
 }
 
-.source-page[data-side="right"] .sheet-mark {
+.source-page[data-side="right"] .pdf-mark {
   background: color-mix(in srgb, var(--right) 26%, transparent);
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--right) 70%, transparent);
 }
@@ -2040,8 +2042,8 @@ a.crumb:hover {
   }
 
   .source-pages {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(0, 1fr);
   }
 
   .source-page + .source-page {

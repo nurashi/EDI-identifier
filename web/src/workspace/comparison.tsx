@@ -167,6 +167,12 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
   const model = useMemo(() => listModel(segments, query, open, filter), [segments, query, open, filter]);
   const selected = locate(segments, params.get("el") ?? undefined);
   const pages = selected && panel && (panel.field === selected.field.id ? panel.pages : citedPages(selected.field));
+  const showing = pages !== undefined;
+  const anchor = selected && fieldAnchor(selected.field);
+
+  useEffect(() => {
+    if (showing && anchor) document.getElementById(anchor)?.scrollIntoView?.({ block: "nearest" });
+  }, [showing, anchor]);
 
   const update = useCallback(
     (change: (params: URLSearchParams) => void) =>
