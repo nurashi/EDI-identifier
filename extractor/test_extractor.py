@@ -9,6 +9,7 @@ from unittest.mock import patch
 from . import ecs, spec
 from .__main__ import main
 from .evaluate import evaluate, report
+from .layouts import UnknownLayout, parse
 from .model import Element, Segment, requirements, squash
 
 ECS_LOOP = """
@@ -181,6 +182,16 @@ class SpecTest(unittest.TestCase):
     def test_segment_usage(self):
         self.assertEqual(spec.segment_usage("Mandatory except for reporting AT703")["declared"], "conditional")
         self.assertEqual(spec.segment_usage("Mandatory")["declared"], "required")
+
+
+class LayoutTest(unittest.TestCase):
+    def test_empty_spec_guide_is_rejected(self):
+        with self.assertRaisesRegex(UnknownLayout, "no requirement could be read from the tables of this guide"):
+            parse(["Data Element Summary"])
+
+    def test_empty_ecs_guide_is_rejected(self):
+        with self.assertRaisesRegex(UnknownLayout, "no requirement could be read from the tables of this guide"):
+            parse(["Element Summary:\nUser Option (Usage)"])
 
 
 class EvaluateTest(unittest.TestCase):
