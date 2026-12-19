@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { compareGuides, comparisonPath, exportURL } from "../api";
-import type { Report } from "../api";
+import type { Report, Side } from "../api";
 import { fieldsOf, isInOneGuide, segmentsOf } from "../fields";
 import type { Field, Segment, Status } from "../fields";
 import { findGuide, pairOf, versionLabel } from "../library";
@@ -16,6 +16,8 @@ import { Findings, fieldAnchor, segmentAnchor } from "./findings";
 import { Inspector } from "./inspector";
 import { isFiltered, listModel, locate, PROPERTIES, propertyCounts, RESULTS } from "./list-model";
 import type { Block, Filter, Property, Result } from "./list-model";
+import { citedPages, SourcePanel } from "./source-panel";
+import type { Pages } from "./source-panel";
 import { Spine } from "./spine";
 import { TopBar, useWorkspace } from "./workspace";
 
@@ -151,6 +153,7 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [copied, setCopied] = useState<boolean>();
+  const [panel, setPanel] = useState<{ field: string; pages: Pages }>();
   const search = useRef<HTMLInputElement>(null);
 
   const segments = useMemo(() => segmentsOf(report), [report]);
@@ -163,6 +166,7 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
   const filtered = isFiltered(filter);
   const model = useMemo(() => listModel(segments, query, open, filter), [segments, query, open, filter]);
   const selected = locate(segments, params.get("el") ?? undefined);
+  const pages = selected && panel && (panel.field === selected.field.id ? panel.pages : citedPages(selected.field));
 
   const update = useCallback(
     (change: (params: URLSearchParams) => void) =>
@@ -184,7 +188,21 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
     [update],
   );
 
-  const close = useCallback(() => update((current) => current.delete("el")), [update]);
+  const close = useCallback(() => {
+    setPanel(undefined);
+    update((current) => current.delete("el"));
+  }, [update]);
+
+  const showPages = useCallback((field: Field, side?: Side, page?: number) => {
+    const cited = citedPages(field);
+    if (side && page) cited[side] = page;
+    setPanel({ field: field.id, pages: cited });
+  }, []);
+
+  const openRow = (field: Field, side?: Side, page?: number) => {
+    select(field, true);
+    showPages(field, side, page);
+  };
 
   const flip = (name: string, value: string) =>
     update((current) => {
@@ -250,7 +268,8 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
     arrowdown: () => step(1),
     arrowup: () => step(-1),
     "/": () => search.current?.focus(),
-    escape: () => (selected ? close() : query && update((current) => current.delete("q"))),
+    p: () => selected && (pages ? setPanel(undefined) : showPages(selected.field)),
+    escape: () => (pages ? setPanel(undefined) : selected ? close() : query && update((current) => current.delete("q"))),
   });
 
   useEffect(() => {
@@ -371,7 +390,8 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
                 left={left}
                 right={right}
                 selected={selected?.field.id}
-                onSelect={(field) => select(field)}
+                onSelect={(field) => openRow(field)}
+                onPage={openRow}
               />
             ) : (
               <div className="no-match">
@@ -393,9 +413,26 @@ function ComparisonView({ report, pair, labels }: ViewProps) {
           </div>
         </div>
         {selected && (
-          <Inspector field={selected.field} segment={selected.segment} name={selected.name} onClose={close} {...pair} />
+          <Inspector
+            field={selected.field}
+            segment={selected.segment}
+            name={selected.name}
+            onClose={close}
+            onPage={(side, page) => showPages(selected.field, side, page)}
+            {...pair}
+          />
         )}
       </div>
+      {selected && pages && (
+        <SourcePanel
+          field={selected.field}
+          name={selected.name}
+          pages={pages}
+          onPage={(side, page) => setPanel({ field: selected.field.id, pages: { ...pages, [side]: page } })}
+          onClose={() => setPanel(undefined)}
+          {...pair}
+        />
+      )}
     </div>
   );
 }

@@ -7,7 +7,8 @@ const SHORTCUTS = (mod: string) => [
   { keys: ["/"], action: "Search elements" },
   { keys: ["J"], action: "Next element" },
   { keys: ["K"], action: "Previous element" },
-  { keys: ["Esc"], action: "Close the inspector or clear the search" },
+  { keys: ["P"], action: "Show or hide the source pages" },
+  { keys: ["Esc"], action: "Close the pages, the inspector or the search" },
   { keys: [mod, "↵"], action: "Compare the chosen guides" },
   { keys: ["?"], action: "Show these shortcuts" },
 ];

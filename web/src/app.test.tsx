@@ -163,8 +163,34 @@ test("a chosen row opens the inspector with the codes of each partner and the te
   expect(inspector.getByText("Only Domtar").closest("div")!.textContent).toContain("CTET");
   expect(inspector.getByText("LT Local Time")).toBeTruthy();
   expect(inspector.getByText("ET Eastern Time")).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Source pages" })).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("region", { name: "Source pages" })).toBeNull();
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("complementary", { name: "AT707 in both guides" })).toBeNull();
+});
+
+test("a page number opens the cited pages of both guides side by side", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  const row = within((await screen.findByRole("button", { name: /AT707/ })).closest("li")!);
+  await userEvent.click(row.getByRole("link", { name: "Domtar, page 14" }));
+  const panel = within(screen.getByRole("region", { name: "Source pages" }));
+  expect(panel.getByRole("group", { name: "KBX, page 20" })).toBeTruthy();
+  expect(panel.getByRole("group", { name: "Domtar, page 14" })).toBeTruthy();
+  await userEvent.click(panel.getByRole("button", { name: "Domtar, next page" }));
+  expect(panel.getByRole("group", { name: "Domtar, page 15" })).toBeTruthy();
+  expect(screen.getByRole("complementary", { name: "AT707 in both guides" })).toBeTruthy();
+});
+
+test("a segment that one guide lacks shows only the page of the other", async () => {
+  serve(library);
+  open("/compare?left=kbx&right=domtar");
+  await userEvent.click(await screen.findByRole("button", { name: "K1 Remarks" }));
+  const panel = within(screen.getByRole("region", { name: "Source pages" }));
+  expect(panel.getByRole("group", { name: "KBX, page 5" })).toBeTruthy();
+  expect(panel.getByText("Domtar does not define this segment.")).toBeTruthy();
 });
 
 test("j and k move through the elements", async () => {
