@@ -5,7 +5,7 @@ import threading
 import unittest
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from .layouts import UnknownLayout
 from .server import Handler
@@ -45,6 +45,19 @@ class ServerTest(unittest.TestCase):
              patch("extractor.layouts.parse", side_effect=UnknownLayout("guide layout not recognised")):
             status, body = self.request("POST", "/extract", b"%PDF")
         self.assertEqual((status, body), (422, {"error": "guide layout not recognised"}))
+
+    def test_empty_requirements_are_rejected(self):
+        parser = Mock()
+        parser.detect.return_value = True
+        parser.parse.return_value = []
+        with patch("extractor.layouts.pdf_pages", return_value=["page"]), \
+             patch("extractor.layouts.PARSERS", [parser]):
+            status, body = self.request("POST", "/extract", b"%PDF")
+        self.assertEqual((status, body), (
+            422, {"error": "no requirement could be read from the tables of this guide"}
+        ))
+        parser.detect.assert_called_once_with(["page"])
+        parser.parse.assert_called_once_with(["page"])
 
     def test_unreadable_pdf_is_rejected(self):
         with patch("extractor.layouts.pdf_pages", side_effect=subprocess.CalledProcessError(1, "pdftotext")):

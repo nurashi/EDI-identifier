@@ -19,7 +19,7 @@ class SourceIdentityTest(unittest.TestCase):
         self.meta = {"source": {"sha256": hashlib.sha256(self.pdf.read_bytes()).hexdigest(), "pages": 1}}
         self.parser = Mock()
         self.parser.detect.return_value = True
-        self.parser.parse.return_value = []
+        self.parser.parse.return_value = [{"key": "AT7"}]
         parsers = patch("extractor.layouts.PARSERS", [self.parser])
         parsers.start()
         self.addCleanup(parsers.stop)
@@ -42,7 +42,7 @@ class SourceIdentityTest(unittest.TestCase):
 
     def test_matching_document_is_parsed(self):
         with patch("extractor.layouts.pdf_pages", return_value=["one"]):
-            self.assertEqual(extract(self.pdf, self.meta), {"guide": self.meta, "requirements": []})
+            self.assertEqual(extract(self.pdf, self.meta), {"guide": self.meta, "requirements": [{"key": "AT7"}]})
         self.parser.detect.assert_called_once_with(["one"])
         self.parser.parse.assert_called_once_with(["one"])
 
@@ -67,6 +67,18 @@ class ErrorMessageTest(unittest.TestCase):
     def test_unknown_layout_names_the_pdf(self):
         with patch("extractor.layouts.pdf_pages", return_value=["one"]), patch("extractor.layouts.PARSERS", []):
             self.assertEqual(self.run_extract(), (1, f"extractor: {self.pdf}: guide layout not recognised\n"))
+
+    def test_empty_requirements_name_the_pdf(self):
+        parser = Mock()
+        parser.detect.return_value = True
+        parser.parse.return_value = []
+        with patch("extractor.layouts.pdf_pages", return_value=["one"]), \
+             patch("extractor.layouts.PARSERS", [parser]):
+            self.assertEqual(self.run_extract(), (
+                1, f"extractor: {self.pdf}: no requirement could be read from the tables of this guide\n"
+            ))
+        parser.detect.assert_called_once_with(["one"])
+        parser.parse.assert_called_once_with(["one"])
 
     def test_pdftotext_failures_have_no_traceback(self):
         failures = {
