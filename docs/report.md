@@ -4,7 +4,7 @@
 
 Astana IT University, School of Software Engineering, group SE-2405. Diploma project, team of three.
 Supervisor: Elvira Aitmukhanbetova, senior lecturer.
-Repository: https://github.com/nurashi/EDI-identifier. The version submitted for pre-defense 1 is tagged `prob-period-1` and `pre-defense-1`.
+Repository: https://github.com/nurashi/EDI-identifier. The version submitted for pre-defense 2 is tagged `pre-defense-2`; the version of pre-defense 1 is tagged `prob-period-1` and `pre-defense-1`.
 
 ## 1. Project proposal
 
@@ -304,7 +304,7 @@ Table: Functional requirements
 | FR7 | Show both source pages and excerpts for every finding | Must | No finding without pages on both sides | Done |
 | FR8 | List requirements defined in one guide only | Must | Matches the alignment result | Done |
 | FR9 | Export the comparison report as JSON and CSV | Must | JSON validates against a report schema; CSV opens in a spreadsheet | Done |
-| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | In progress: values, excerpts and page links work; filters and the page panel are next |
+| FR10 | Web viewer: two guides side by side, filters by category and verdict, source page panel | Must | A user opens the page of any finding in one action from the list | In progress: values, excerpts, page links, search and keyboard navigation work; filters and the page panel are next |
 | FR11 | Validate a test X12 214 message against the requirements of two partners | Should | Seeded violations in test messages are reported with the partner and rule | Planned |
 | FR12 | REST API for import, comparison and validation | Must | Endpoints documented with OpenAPI; integration tests in CI | Done for import and comparison |
 | FR13 | Record reference labels for findings | Must | Labels stored per finding and reviewer; used by the evaluation | Planned |
@@ -322,7 +322,7 @@ Table: Non-functional requirements
 | NFR1 | Traceability: every stored or reported value cites a page and excerpt | Evidence check finds 100% of excerpts on their pages in CI | Met on the pilot corpus |
 | NFR2 | Reproducibility: the same PDF gives the same output | CI downloads the PDFs, checks SHA-256 and reruns extraction and comparison on every change | Met |
 | NFR3 | Performance | A 30-page guide is extracted in under 10 s and two guides compared in under 1 s on a CI runner | Met: about 0.1 s and 5 ms |
-| NFR4 | Extraction accuracy on unseen guides | Field accuracy at least 0.90 on held-out guides of supported layouts | To be measured |
+| NFR4 | Extraction accuracy on unseen guides | Field accuracy at least 0.90 on held-out guides of supported layouts | Not met yet: four of six fields on FCA US; AAFES and Infor Nexus are not read (Section 9) |
 | NFR5 | Usability | An engineer finds a given divergence and its source page within three actions, checked with 3–5 users | To be measured |
 | NFR6 | Confidentiality: guides uploaded by a company stay in its deployment | No external service is called during extraction or comparison; no secrets in the repository | Met by design |
 | NFR7 | Deployability | `docker compose up` starts the stack | Met: web, backend, extractor and database |
@@ -338,7 +338,7 @@ The system is a pipeline around one model of a guide, `schema/guide.schema.json`
 2. The **evidence checker** (Go) confirms that every excerpt occurs on its cited page. A guide with an excerpt that does not is not stored.
 3. The **comparison engine** (Go) aligns two guides and classifies divergences. Syntax rules are compared by meaning: every rule becomes a set of implications between elements ("if AT707 is present, AT706 is present"), and a rule counts as a difference when it does not follow from the rules of the other guide. The same rule written as a code, as one sentence or as two sentences is therefore recognised as the same.
 4. The **REST API** (Go, Gin) exposes import, comparison and export, described in `schema/openapi.yaml`. The guide library behind it stores every version of a partner's guide in PostgreSQL and the PDF in a file named by its SHA-256, so the same PDF is never stored twice.
-5. The **web viewer** (React) imports guides and shows the findings of two guides with the excerpts and a link to the page of each. Its types are generated from the API contract.
+5. The **web viewer** (React) is a workspace: a library of guides by partner, import of a PDF, and the findings of two guides grouped by segment, with an inspector that shows what each guide states, its excerpts and the link to each page. Its types are generated from the API contract.
 6. The **message validator** (Go, planned) checks a test message against two partners' requirements using the same engine.
 
 The CLI `edi` uses the comparison engine and evidence checker directly and serves as the test harness; engineers work in the web viewer.
@@ -456,7 +456,15 @@ A clickable prototype of the viewer, `prototype/viewer.html`, shows the key scen
 
 ![Viewer prototype: C.H. Robinson against KBX, element AT701](images/viewer.png)
 
-In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer in `web/` has replaced it; the rendered PDF page beside the excerpts and the reviewer's actions come next (FR3, FR10, FR13).
+In the figure C.H. Robinson allows all 42 standard shipment status codes in AT701 (page 21), while KBX lists 16 (pages 3, 5 and 18). The prototype is generated from `edi diff -all -json` and the corpus by `prototype/build.py`. The React viewer in `web/` has replaced it.
+
+### Web viewer
+
+`docker compose up` starts the system, and the viewer opens at <http://localhost:3000>. A guide is imported by dropping its PDF on the page; the API stores it only when every excerpt is found on its page, and otherwise the viewer shows the reason.
+
+![Web viewer: C.H. Robinson against KBX, element AT701](images/workspace.png)
+
+The figure shows the case of the prototype in the running system. On the left is the library: every guide by partner, with each imported version. In the middle are the findings of the chosen pair: counts by result and by property, the message drawn segment by segment with the loops and the colour of each finding, and the list of elements grouped by segment, each with the page of both guides. On the right is the inspector for AT701: the code sets of both guides, the 16 codes accepted by both, and the excerpts of each guide with a link to its page. The search narrows the list, the keyboard moves through it, and the address of the page keeps the pair and the selected element, so a link opens the same view. The filters and the rendered source page come next (FR10).
 
 ## 9. Verification and evaluation plan
 
@@ -485,7 +493,7 @@ Table: Evaluation metrics and targets
 
 ### Conditions
 
-- Development guides (C.H. Robinson, KBX, Domtar) are kept separate from held-out guides: at least three further public 214/004010 guides, normalized by hand before the parser is run on them.
+- Development guides (C.H. Robinson, KBX, Domtar) are kept separate from held-out guides (FCA US, AAFES, Infor Nexus), which are normalized by hand before the parser is run on them.
 - Every PDF is fixed by SHA-256; runs happen in CI on a clean runner.
 - Reference labels for comparison come from two reviewers labelling independently; disagreements are resolved before the evaluation.
 
@@ -497,7 +505,33 @@ Table: Evaluation metrics and targets
 
 ### Current results
 
-On the three development guides the extractor finds 118 of 118 reference requirements, and every structured field (usage, base designator, maximum use, loop repeat, code set, syntax rules) equals the reference. Every stated value also cites a page that the reference cites for it, 258 of 258. This page check was added later: it found code sets stored without their page and one page missing from the reference, both now corrected. 75 conditions written as free text in the guides are not classified and are flagged for review. These are development results: the parser was written against these guides, so they do not yet measure generalisation; that is what the held-out guides are for.
+On the three development guides the extractor finds 118 of 118 reference requirements, and every structured field (usage, base designator, maximum use, loop repeat, code set, syntax rules) equals the reference. Every stated value also cites a page that the reference cites for it, 258 of 258. This page check was added later: it found code sets stored without their page and one page missing from the reference, both now corrected. 75 conditions written as free text in the guides are not classified and are flagged for review. These are development results: the parser was written against these guides, so they do not measure generalisation.
+
+The held-out guides measure it. Asylan Usen chose FCA US, AAFES and Infor Nexus and normalized them by hand before the extractor was run on them; they are kept in `corpus/214-004010/held-out`. The parsers were not tuned to them: the extractor written before these guides entered the repository (commit `50813d8`) and the current one give the same result.
+
+Table: Extraction on the held-out guides
+
+| Guide | Pages | Reference requirements | Found | Recall | Precision | Free-text conditions |
+|---|---|---|---|---|---|---|
+| FCA US | 294 | 48 | 37 | 0.771 | 1.000 | 31 |
+| AAFES | 18 | 28 | 0 | 0.000 | – | 15 |
+| Infor Nexus | 32 | 31 | 0 | 0.000 | – | 19 |
+
+Table: Field accuracy on the 37 requirements found in FCA US
+
+| Field | Correct | Accuracy |
+|---|---|---|
+| Usage | 33 of 37 | 0.892 |
+| Base designator | 0 of 37 | 0.000 |
+| Maximum use | 37 of 37 | 1.000 |
+| Loop repeat | 35 of 37 | 0.946 |
+| Code set | 36 of 37 | 0.973 |
+| Syntax rules | 37 of 37 | 1.000 |
+| Cited pages | 107 of 109 | 0.982 |
+
+FCA US has the layout of KBX and Domtar: everything the extractor reports is in the reference, and four of six fields reach the 0.90 target. The base designator is never read: the references of KBX and Domtar do not record it apart from the usage, so the parser for this layout does not extract it, while the FCA US reference does. 11 requirements are not found, so recall is below the 0.95 target. AAFES and Infor Nexus carry the headings of the two supported layouts, so the layout check accepts them, but their tables differ in details the parsers rely on, and no requirement is read. The extractor then returns an empty guide instead of rejecting it.
+
+The targets for unseen guides (NFR4) are therefore not met yet. The next steps follow from the results: reject a guide in which no requirement is found, read the base designator in the second layout, and make both parsers tolerant of the table variants of AAFES and Infor Nexus. The held-out guides stay in the evaluation after these changes, and the result is reported together with the version it was measured on.
 
 ## 10. Project management and risks
 
@@ -544,7 +578,7 @@ Table: Risks and mitigation
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Unseen guides use layouts the parsers do not recognise | High | High | Parsers per layout family; pdfplumber fallback; unrecognised layouts reported instead of guessed; hand normalization for the reference |
+| Unseen guides use layouts the parsers do not recognise | High, observed on two of three held-out guides | High | Parsers per layout family; pdfplumber fallback; a guide in which nothing is read is rejected instead of stored empty; hand normalization for the reference |
 | Prose requirements dominate some guides | Medium | Medium | Flag for review; measure how much is prose; optional suggestions checked against the page |
 | Too few comparable public guides | Medium | High | Search carrier and shipper portals early; include 204 and 210 if 214 is too narrow |
 | Reference labels are inconsistent | Medium | Medium | Written labelling rules, two independent reviewers, disagreement resolution before evaluation |
