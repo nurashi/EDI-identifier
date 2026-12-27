@@ -1,5 +1,6 @@
+import { differencesOf } from "../differences";
 import { isInOneGuide } from "../fields";
-import type { Field, Segment } from "../fields";
+import type { Field, Segment, Status } from "../fields";
 import { segmentInfo } from "../x12";
 
 export type Part = { field: Field; name: string; elements?: number };
@@ -10,6 +11,36 @@ export type Block =
   | { kind: "same"; segments: Segment[] };
 
 export type ListModel = { blocks: Block[]; order: Field[]; total: number; shown: number };
+
+export const RESULTS = ["differ", "left", "right", "review"] as const satisfies readonly Status[];
+
+export const PROPERTIES = ["Usage", "Codes", "Max use", "Loop repeat", "Syntax", "Notes", "Presence"] as const;
+
+export type Result = (typeof RESULTS)[number];
+
+export type Property = (typeof PROPERTIES)[number];
+
+export type Filter = { results: ReadonlySet<Result>; properties: ReadonlySet<Property> };
+
+export const NO_FILTER: Filter = { results: new Set(), properties: new Set() };
+
+export const isFiltered = ({ results, properties }: Filter) => results.size > 0 || properties.size > 0;
+
+const propertiesOf = (field: Field, elements?: number) =>
+  differencesOf(field, elements).map(({ property }) => property);
+
+function passes({ results, properties }: Filter, { field, elements }: Part): boolean {
+  if (results.size > 0 && !results.has(field.status as Result)) return false;
+  return properties.size === 0 || propertiesOf(field, elements).some((name) => properties.has(name as Property));
+}
+
+export function propertyCounts(fields: Field[]): { property: Property; count: number }[] {
+  const named = fields.map((field) => new Set(propertiesOf(field)));
+  return PROPERTIES.map((property) => ({
+    property,
+    count: named.filter((names) => names.has(property)).length,
+  })).filter(({ count }) => count > 0);
+}
 
 const agrees = ({ status }: Field) => status === "agree";
 
@@ -39,7 +70,12 @@ function matcher(query: string) {
   };
 }
 
-export function listModel(segments: Segment[], query: string, open: ReadonlySet<string>): ListModel {
+export function listModel(
+  segments: Segment[],
+  query: string,
+  open: ReadonlySet<string>,
+  filter: Filter = NO_FILTER,
+): ListModel {
   const matches = matcher(query);
   const blocks: Block[] = [];
   const order: Field[] = [];
@@ -47,8 +83,8 @@ export function listModel(segments: Segment[], query: string, open: ReadonlySet<
 
   const segmentMatches = ({ key }: Segment) =>
     matches(key.segment, segmentInfo(key.segment).name, key.qualifiers.join(" "));
-  const partMatches = (segment: Segment, { field, name }: Part) =>
-    segmentMatches(segment) || matches(field.key.name, name);
+  const partMatches = (segment: Segment, part: Part) =>
+    (segmentMatches(segment) || matches(part.field.key.name, part.name)) && passes(filter, part);
 
   const differing = segments.filter((segment) => !isInOneGuide(segment) && !isSame(segment));
   for (const segment of differing) {
@@ -70,7 +106,9 @@ export function listModel(segments: Segment[], query: string, open: ReadonlySet<
 
   const oneGuide = segments.filter(isInOneGuide).map(oneGuidePart);
   total += oneGuide.length;
-  const oneGuideVisible = oneGuide.filter((part) => matches(part.field.key.segment, part.name));
+  const oneGuideVisible = oneGuide.filter(
+    (part) => matches(part.field.key.segment, part.name) && passes(filter, part),
+  );
   if (oneGuideVisible.length > 0) {
     blocks.push({ kind: "one-guide", parts: oneGuideVisible });
     order.push(...oneGuideVisible.map((part) => part.field));

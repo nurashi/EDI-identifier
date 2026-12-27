@@ -1,16 +1,22 @@
-import { ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Evidence, Finding, Side, Statement } from "../api";
-import { pageURL } from "../api";
 import { codeSets } from "../codes";
 import { statementOf } from "../differences";
 import type { Field, Segment } from "../fields";
 import type { Guide, Pair } from "../library";
 import { PartnerDot, STATUS_LABEL, StatusIcon } from "../ui/status";
 import { segmentInfo } from "../x12";
+import { PageLink } from "./findings";
 import { qualified } from "./list-model";
 
-type Props = Pair & { field: Field; segment?: Segment; name: string; onClose: () => void };
+type Props = Pair & {
+  field: Field;
+  segment?: Segment;
+  name: string;
+  onClose: () => void;
+  onPage?: (side: Side, page: number) => void;
+};
 
 const CATEGORY: Record<Finding["category"], string> = {
   usage: "Usage",
@@ -26,7 +32,7 @@ function statusLine(field: Field, { left, right }: Pair): string {
   return STATUS_LABEL[field.status];
 }
 
-export function Inspector({ field, segment, name, left, right, onClose }: Props) {
+export function Inspector({ field, segment, name, left, right, onClose, onPage }: Props) {
   const pair = { left, right };
   const key = segment?.key ?? field.key;
   const info = segmentInfo(key.segment);
@@ -78,8 +84,13 @@ export function Inspector({ field, segment, name, left, right, onClose }: Props)
         )}
         <section className="block sources" aria-label="What the guides say">
           <h3>In the guides</h3>
-          <Sources side="left" guide={left} evidence={field.left} />
-          <Sources side="right" guide={right} evidence={field.right} />
+          <Sources side="left" guide={left} evidence={field.left} onOpen={onPage && ((page) => onPage("left", page))} />
+          <Sources
+            side="right"
+            guide={right}
+            evidence={field.right}
+            onOpen={onPage && ((page) => onPage("right", page))}
+          />
         </section>
       </div>
     </aside>
@@ -191,7 +202,9 @@ function CodeSplit({ finding, left, right }: Pair & { finding: Finding }) {
   );
 }
 
-export function Sources({ side, guide, evidence }: { side: Side; guide: Guide; evidence: Evidence[] }) {
+type SourcesProps = { side: Side; guide: Guide; evidence: Evidence[]; onOpen?: (page: number) => void };
+
+export function Sources({ side, guide, evidence, onOpen }: SourcesProps) {
   const pages = [...Map.groupBy(evidence, ({ page }) => page)];
   return (
     <div className="source" data-side={side}>
@@ -202,10 +215,7 @@ export function Sources({ side, guide, evidence }: { side: Side; guide: Guide; e
       {pages.map(([page, entries]) => (
         <figure key={page} className="excerpt">
           <figcaption>
-            <a href={pageURL(guide.id, page)} target="_blank" rel="noreferrer">
-              Page {page}
-              <ArrowUpRight size={12} aria-hidden="true" />
-            </a>
+            <PageLink guide={guide} page={page} label={`Page ${page}`} className="source-link" onOpen={onOpen} />
           </figcaption>
           <blockquote>
             {[...new Set(entries.flatMap(({ excerpt }) => excerpt.split(" / ")))].map((line) => (

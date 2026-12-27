@@ -51,6 +51,10 @@ export function exportURL(left: string, right: string): string {
   return `/api/comparison.csv?${pairQuery(left, right)}`;
 }
 
+export function pdfURL(guide: string): string {
+  return `/api/guides/${guide}/pdf`;
+}
+
 export function pageURL(guide: string, page: number): string {
-  return `/api/guides/${guide}/pdf#page=${page}`;
+  return `${pdfURL(guide)}#page=${page}`;
 }

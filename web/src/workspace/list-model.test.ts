@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import type { Finding, Report } from "../api";
-import { segmentsOf } from "../fields";
-import { listModel } from "./list-model";
+import { fieldsOf, segmentsOf } from "../fields";
+import { listModel, propertyCounts } from "./list-model";
+import type { Filter, Property, Result } from "./list-model";
 
 const finding = (key: string, verdict: Finding["verdict"]): Finding => ({
   left_key: key,
@@ -43,4 +44,49 @@ test("the search matches element IDs, names and segments", () => {
   ]);
   expect(listModel(segments, "trailer", new Set(["same"])).blocks.map((block) => block.kind)).toEqual(["same"]);
   expect(listModel(segments, "nothing", new Set()).blocks).toEqual([]);
+});
+
+const wide: Report = {
+  ...report,
+  findings: [
+    ...report.findings,
+    finding("B10@020/B1004", "review"),
+    { ...finding("AT7@140/AT707", "different"), category: "codes", left_value: { codes: ["LT"] }, right_value: { codes: ["CT"] } },
+  ],
+  left_only: [{ key: "K1@170", pages: [5], evidence: [{ page: 5, excerpt: "K1 Remarks" }] }],
+};
+
+const filter = (results: Result[], properties: Property[] = []): Filter => ({
+  results: new Set(results),
+  properties: new Set(properties),
+});
+
+test("the filters keep the elements with a chosen result and a chosen property", () => {
+  const segments = segmentsOf(wide);
+  const names = (chosen: Filter, query = "") =>
+    listModel(segments, query, new Set(["same"]), chosen).order.map((field) => field.key.name);
+  expect(names(filter([]))).toEqual(["B1002", "B1004", "AT707", "K1", "SE01"]);
+  expect(names(filter(["differ"]))).toEqual(["B1002", "AT707"]);
+  expect(names(filter(["review", "left"]))).toEqual(["B1004", "K1"]);
+  expect(names(filter([], ["Usage"]))).toEqual(["B1002", "B1004"]);
+  expect(names(filter([], ["Codes", "Presence"]))).toEqual(["AT707", "K1"]);
+  expect(names(filter(["differ"], ["Usage"]))).toEqual(["B1002"]);
+  expect(names(filter(["differ"]), "time")).toEqual([]);
+  expect(names(filter(["differ"]), "AT707")).toEqual(["AT707"]);
+});
+
+test("a filter hides the rows with the same rules and keeps the total", () => {
+  const segments = segmentsOf(wide);
+  const model = listModel(segments, "", new Set(), filter(["differ"]));
+  expect(model.blocks.map((block) => block.kind)).toEqual(["segment", "segment"]);
+  expect([model.shown, model.total]).toEqual([2, 6]);
+  expect(listModel(segments, "", new Set(), filter(["review"], ["Codes"])).blocks).toEqual([]);
+});
+
+test("each property counts the elements that differ in it", () => {
+  expect(propertyCounts(fieldsOf(segmentsOf(wide)))).toEqual([
+    { property: "Usage", count: 2 },
+    { property: "Codes", count: 1 },
+    { property: "Presence", count: 1 },
+  ]);
 });
